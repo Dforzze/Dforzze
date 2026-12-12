@@ -1069,6 +1069,7 @@ function mkCloseAll(){ mkClose(); mkCloseCart(); }
 
 loadProducts();
 updateBadge();
+if(location.hash === '#carrito'){ setTimeout(function(){ try{ killSplash(); }catch(e){} mkOpenCart(); }, 300); }
 
 // ── Teclado del celular: que no tape lo que escribes ─────────
 (function(){
