@@ -289,6 +289,58 @@ button{font-family:inherit;cursor:pointer}
   .qv-sizes button{flex:1;min-width:0}
 }
 </style>
+<style>
+.col-grid{gap:40px!important}
+.col{position:relative;overflow:hidden}
+.col-head,.col-grid{position:relative;z-index:2}
+.sk-a,.sk-b,.sk-k{position:absolute;pointer-events:none;z-index:1}
+@media(max-width:767px){.col-grid{gap:12px!important;row-gap:28px!important;padding:0 14px}.col-head{padding:0 14px!important}}
+
+.col{padding-top:110px!important}
+.sk-a{top:-20px;right:-30px;width:min(620px,60vw)}
+.sk-b{bottom:-40px;left:-40px;width:min(380px,40vw);opacity:.55}
+.col::before{content:"";position:absolute;inset:0;background:url(images/sakura/petals.svg) repeat;background-size:300px;opacity:.5;z-index:0}
+@media(max-width:767px){.col{padding-top:120px!important}.sk-a{width:95vw;right:-40px;top:-10px}.sk-b{display:none}}
+</style><style>
+.col{padding-top:150px!important;padding-bottom:150px!important}
+.col-head{flex-direction:column!important;align-items:flex-start!important;gap:8px}
+.sk-a{top:-40px!important;width:min(500px,42vw)!important}
+.sk-b{bottom:-70px!important;width:min(320px,30vw)!important}
+.pc-meta{position:relative;z-index:3}
+@media(max-width:767px){.col{padding-top:150px!important;padding-bottom:64px!important}.sk-a{width:78vw!important;top:-20px!important;right:-30px!important}}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;900&display=swap" rel="stylesheet">
+<style>
+.jp{font-family:'Noto Serif JP',serif}
+.tk-pink{background:#fde8ef!important}
+.ticker-track span{position:relative}
+.ticker-track span::after{content:"";position:absolute;right:-9px;top:50%;width:16px;height:16px;margin-top:-8px;background:url(images/sakura/flower.svg) center/contain no-repeat}
+.hanko{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border:2px solid #c8102e;color:#c8102e;background:rgba(200,16,46,.08);font-family:'Noto Serif JP',serif;font-weight:900;font-size:15px;line-height:1.05;writing-mode:vertical-rl;letter-spacing:.05em;transform:rotate(-6deg);border-radius:4px;margin-left:10px}
+.jp-vert{position:absolute;right:56px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-family:'Noto Serif JP',serif;font-weight:500;color:rgba(255,255,255,.55);font-size:15px;letter-spacing:.6em;z-index:5;display:flex;gap:18px;align-items:center}
+.jp-vert span,.jp-vert b{display:block;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.35em;white-space:nowrap;flex-shrink:0}
+.jp-vert{white-space:nowrap;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.jp-vert i{display:block;width:1px;height:60px;background:rgba(255,255,255,.3)}
+.jp-vert b{color:#f8a5c2;font-weight:900}
+.col-head .jp-sub,.look-head .jp-sub{color:#f8a5c2!important}
+.jp-sub{display:block;font-family:'Noto Serif JP',serif;font-weight:500;font-size:13px;letter-spacing:.5em;color:#f8a5c2;margin-top:6px;text-transform:none}
+.look-head .jp-sub{display:inline;margin-left:12px;font-size:12px;letter-spacing:.4em}
+.look figure .kj{position:absolute;top:24px;right:24px;writing-mode:vertical-rl;font-family:'Noto Serif JP',serif;font-weight:900;font-size:44px;color:rgba(255,255,255,.85);text-shadow:0 2px 20px rgba(0,0,0,.4);z-index:2}
+.look figure .kj small{display:block;font-size:11px;font-weight:500;letter-spacing:.4em;color:rgba(255,255,255,.7);margin-top:10px}
+.perks{background:#0a0a0a url(images/sakura/seigaiha.svg) repeat!important;background-size:40px 20px!important}
+.perks div{background:linear-gradient(90deg,rgba(10,10,10,.92),rgba(10,10,10,.75))}
+.perks b .jp{color:#f8a5c2;margin-right:8px;letter-spacing:.1em}
+footer{position:relative;overflow:hidden}
+.ft-branch{position:absolute;right:-30px;bottom:-60px;width:300px;opacity:.35;pointer-events:none}
+.ft-kj{font-family:'Noto Serif JP',serif;color:rgba(248,165,194,.5);font-size:12px;letter-spacing:.4em;margin-left:10px}
+.qv-body{position:relative}
+.qv-body::after{content:"桜";position:absolute;right:24px;top:18px;font-family:'Noto Serif JP',serif;font-weight:900;font-size:40px;color:rgba(248,165,194,.18)}
+@media(max-width:767px){
+  .jp-vert{right:14px;top:120px;transform:none;font-size:12px;letter-spacing:.45em;gap:12px}
+  .jp-vert i{height:36px}
+  .hanko{width:38px;height:38px;font-size:12px}
+  .look figure .kj{font-size:32px;top:16px;right:16px}
+  .ft-branch{width:200px}
+}
+</style>
 </head>
 <body>
 
@@ -308,7 +360,7 @@ setTimeout(killSplash,3000);
 </script>
 
 <!-- TICKER -->
-<div style="background:#fff;overflow:hidden;height:36px;display:flex;align-items:center;position:relative;z-index:60">
+<div class="tk-pink" style="background:#fff;overflow:hidden;height:36px;display:flex;align-items:center;position:relative;z-index:60">
   <div class="ticker-track">
     <span style="color:#000;font-size:12px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;padding:0 80px;white-space:nowrap">10% OFF EN TU PRIMERA COMPRA</span>
     <span style="color:#000;font-size:12px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;padding:0 80px;white-space:nowrap">ENVÍOS NACIONALES ACTIVOS</span>
@@ -374,7 +426,7 @@ function toggleMobMenu(){
 </script>
 
 <!-- HERO -->
-<section class="hero-section" style="height:82vh;min-height:560px;position:relative;background:#000;overflow:hidden">
+<section class="hero-section" style="height:82vh;min-height:560px;position:relative;background:#000;overflow:hidden"><div class="jp-vert"><span>桜</span><i></i><span>限定</span><i></i><b>二〇二六</b></div>
 
   <!-- Image full background — desktop: banner, móvil: carriti -->
   <img src="images/piero.jpg" alt="Polo DFZZE Studio, vista de espaldas" class="hero-img-desktop" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%">
@@ -388,7 +440,7 @@ function toggleMobMenu(){
     <!-- Top label with line -->
     <div class="fade-up" style="display:flex;align-items:center;gap:16px;margin-bottom:32px;animation-delay:.1s">
       <div style="width:32px;height:1px;background:rgba(255,255,255,.4)"></div>
-      <p style="color:rgba(255,255,255,.45);font-size:10px;font-weight:500;letter-spacing:.3em;text-transform:uppercase">2026</p>
+      <p style="color:rgba(255,255,255,.45);font-size:10px;font-weight:500;letter-spacing:.3em;text-transform:uppercase">2026</p><span class="hanko">新作</span>
     </div>
 
     <!-- Main title -->
@@ -411,21 +463,21 @@ function toggleMobMenu(){
 </section>
 
 
-<section class="col" id="coleccion">
-  <div class="col-head"><h2>La colección</h2><span id="colCount">Sin restock</span></div>
+<section class="col" id="coleccion"><img class="sk-a" src="images/sakura/branch_tr.svg" alt=""><img class="sk-b" src="images/sakura/branch_bl.svg" alt="">
+  <div class="col-head"><h2>La colección<span class="jp-sub">コレクション</span></h2><span id="colCount">Sin restock</span></div>
   <div class="col-grid"><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div></div>
 </section>
 <section class="look">
-  <div class="look-head">Lookbook</div>
+  <div class="look-head">Lookbook<span class="jp-sub">ルックブック</span></div>
   <div class="look-track">
-    <figure><img src="images/motora.jpg" alt=""><figcaption>No es moda.<br>Es posición.</figcaption></figure>
-    <figure><img src="images/verano.jpg" alt=""><figcaption>Lo que llevas<br>dice quién eres.</figcaption></figure>
+    <figure><span class="kj">夜<small>NIGHT</small></span><img src="images/motora.jpg" alt=""><figcaption>No es moda.<br>Es posición.</figcaption></figure>
+    <figure><span class="kj">夏<small>SUMMER</small></span><img src="images/verano.jpg" alt=""><figcaption>Lo que llevas<br>dice quién eres.</figcaption></figure>
   </div>
 </section>
 <section class="perks">
-  <div><b>Envíos a todo el Perú</b><span>3-5 días hábiles</span></div>
-  <div><b>Sin restock</b><span>Cuando se acaba, no vuelve</span></div>
-  <div><b>Pedido por WhatsApp</b><span>Confirmas y pagas por Yape o Plin</span></div>
+  <div><b><span class="jp">配送</span>Envíos a todo el Perú</b><span>3-5 días hábiles</span></div>
+  <div><b><span class="jp">限定</span>Sin restock</b><span>Cuando se acaba, no vuelve</span></div>
+  <div><b><span class="jp">注文</span>Pedido por WhatsApp</b><span>Confirmas y pagas por Yape o Plin</span></div>
 </section>
 
 <!-- QUICK VIEW (panel en desktop, hoja inferior en móvil) -->
@@ -622,11 +674,11 @@ updateBadge();
 </script>
 
 <!-- FOOTER -->
-<footer style="background:#000;border-top:1px solid rgba(255,255,255,.04);padding:32px 0">
+<footer style="background:#000;border-top:1px solid rgba(255,255,255,.04);padding:32px 0"><img class="ft-branch" src="images/sakura/branch_tr.svg" alt="">
 <div style="max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
   <div style="display:flex;align-items:center;gap:4px">
     <img src="images/logo.png" alt="DFORZZE" style="height:18px;width:auto;filter:brightness(0) invert(1);opacity:.25">
-    <span style="color:rgba(255,255,255,.2);font-weight:700;font-size:8px;letter-spacing:.3em;text-transform:uppercase">DFORZZE</span>
+    <span style="color:rgba(255,255,255,.2);font-weight:700;font-size:8px;letter-spacing:.3em;text-transform:uppercase">DFORZZE</span><span class="ft-kj">桜の季節</span>
   </div>
   <div style="display:flex;gap:20px;flex-wrap:wrap">
     <a href="terminos.html" style="color:rgba(255,255,255,.2);font-size:11px;letter-spacing:.03em;transition:color .3s" onmouseover="this.style.color='rgba(255,255,255,.5)'" onmouseout="this.style.color='rgba(255,255,255,.2)'">Términos</a>
