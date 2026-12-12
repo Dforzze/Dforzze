@@ -151,6 +151,144 @@ button{font-family:inherit;cursor:pointer}
   footer > div{flex-direction:column!important;align-items:flex-start!important;gap:12px!important;padding:0 16px!important}
 }
 </style>
+
+<style>
+/* ===== Header ===== */
+.hd-ic{position:relative;width:40px;height:40px;border-radius:50%;border:none;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+.hd-ic:hover{background:rgba(255,255,255,.08)}
+.hd-badge{position:absolute;top:4px;right:2px;min-width:16px;height:16px;border-radius:8px;background:#fff;color:#000;font-size:9px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px}
+.mk-down{display:inline-block;align-self:flex-start;width:auto!important;color:rgba(255,255,255,.6);font-size:11px;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:4px}
+/* ===== Colección ===== */
+.col{background:#0a0a0a;padding:80px 48px 96px}
+.col-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 auto 28px;max-width:1280px}
+.col-head h2{color:#fff;font-weight:800;font-size:clamp(28px,3.4vw,44px);letter-spacing:-.03em;text-transform:uppercase}
+.col-head span{color:rgba(255,255,255,.4);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+.col-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:1280px;margin:0 auto}
+.pc{all:unset;cursor:pointer;display:block}
+.pc-img{position:relative;display:block;aspect-ratio:4/5;background:#e6e6e6;overflow:hidden}
+.pc-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.pc:hover .pc-img img{transform:scale(1.05)}
+.pc-badge{position:absolute;top:10px;left:10px;background:#000;color:#fff;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 8px}
+.pc-meta{display:flex;justify-content:space-between;gap:10px;padding:12px 2px 0}
+.pc-name{color:#fff;font-size:13px;font-weight:500}
+.pc-price{color:rgba(255,255,255,.6);font-size:13px;white-space:nowrap}
+/* ===== Lookbook ===== */
+.look{background:#0a0a0a}
+.look-head{color:rgba(255,255,255,.4);font-size:11px;letter-spacing:.25em;text-transform:uppercase;padding:0 48px 16px;max-width:1280px;margin:0 auto}
+.look-track{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.look figure{position:relative;margin:0;aspect-ratio:4/5;overflow:hidden}
+.look img{width:100%;height:100%;object-fit:cover}
+.look figcaption{position:absolute;left:0;right:0;bottom:0;padding:120px 40px 36px;background:linear-gradient(to top,rgba(0,0,0,.65),transparent);color:#fff;font-weight:800;font-size:28px;letter-spacing:-.02em;line-height:1.15}
+/* ===== Beneficios ===== */
+.perks{background:#0a0a0a;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.08)}
+.perks div{padding:32px 48px;border-right:1px solid rgba(255,255,255,.08)}
+.perks div:last-child{border-right:none}
+.perks b{display:block;color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.perks span{color:rgba(255,255,255,.45);font-size:13px}
+/* ===== Quick view ===== */
+.qv-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:9990}
+.qv-ov.open{opacity:1;pointer-events:auto}
+.qv{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:100vw;background:#0d0d0d;color:#fff;z-index:9991;transform:translateX(100%);visibility:hidden;transition:transform .45s cubic-bezier(.16,1,.3,1),visibility 0s .45s;display:flex;flex-direction:column;overflow-y:auto;border-left:1px solid rgba(255,255,255,.08)}
+.qv.open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.qv-x{position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:14px;cursor:pointer}
+.qv-img{background:#e6e6e6;height:56vh;flex-shrink:0}
+.qv-img img{object-fit:contain!important}
+.qv-img img{width:100%;height:100%;object-fit:cover}
+.qv-body{padding:24px 28px 32px}
+.qv-name{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.qv-price{font-size:15px;color:rgba(255,255,255,.65);margin:6px 0 22px}
+.qv-lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:10px}
+.qv-sizes{display:flex;gap:8px;margin-bottom:22px}
+.qv-sizes button{min-width:52px;height:44px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.qv-sizes button:hover{border-color:#fff}
+.qv-sizes button.on{background:#fff;color:#000;border-color:#fff}
+.qv-add{width:100%;height:52px;border:none;background:#fff;color:#000;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.qv-add:disabled{background:rgba(255,255,255,.12);color:rgba(255,255,255,.45);cursor:default}
+.qv-note{text-align:center;font-size:11px;color:rgba(255,255,255,.4);margin-top:14px}
+
+
+/* ===== Estados reales ===== */
+.pc-sk .pc-img{background:linear-gradient(90deg,#1a1a1a 25%,#242424 50%,#1a1a1a 75%);background-size:200% 100%;animation:sk 1.4s infinite}
+.sk-l{display:block;width:60%;height:12px;background:#1d1d1d;border-radius:2px}
+@keyframes sk{to{background-position:-200% 0}}
+.pc.is-out .pc-img img{opacity:.45;filter:grayscale(1)}
+.pc-badge.pc-out{background:#fff;color:#000}
+.col-empty{grid-column:1/-1;color:rgba(255,255,255,.5);font-size:14px;padding:40px 0}
+.qv-sizes button:disabled{opacity:.3;text-decoration:line-through;cursor:not-allowed}
+/* ===== Carrito ===== */
+.cart{background:#0d0d0d}
+.cart-h{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.08)}
+.cart-h p{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.cart-h button{background:none;border:none;color:rgba(255,255,255,.6);font-size:16px;cursor:pointer}
+.cart-b{flex:1;overflow-y:auto;padding:8px 24px}
+.cart-empty{color:rgba(255,255,255,.45);font-size:14px;padding:32px 0}
+.ci{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ci img{width:72px;height:90px;object-fit:cover;background:#e6e6e6;flex-shrink:0}
+.ci-info{flex:1;min-width:0}
+.ci-name{font-size:13px;font-weight:600}
+.ci-sub{font-size:12px;color:rgba(255,255,255,.5);margin:4px 0 10px}
+.ci-qty{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.18)}
+.ci-qty button{width:30px;height:30px;background:none;border:none;color:#fff;font-size:15px;cursor:pointer}
+.ci-qty span{min-width:24px;text-align:center;font-size:12px;font-weight:700}
+.ci-tot{font-size:13px;font-weight:600;white-space:nowrap}
+.cart-f{padding:20px 24px 26px;border-top:1px solid rgba(255,255,255,.08)}
+.cart-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.cart-row span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.cart-row b{font-size:18px}
+.wa-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366!important;color:#fff!important}
+.wa-float{position:fixed;bottom:22px;right:18px;z-index:9000;width:52px;height:52px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,.4)}
+@media(max-width:767px){
+  .cart{max-height:88svh}
+  .cart-h,.cart-b,.cart-f{padding-left:16px;padding-right:16px}
+  .wa-float{width:48px;height:48px;bottom:16px;right:14px}
+  footer{padding-bottom:72px!important}
+}
+
+/* ===== MÓVIL ===== */
+@media(max-width:767px){
+  /* header: ☰ | logo | carrito */
+  .mk-hdr > div{display:grid!important;grid-template-columns:1fr auto 1fr!important;height:54px!important;padding:0 10px!important}
+  .mk-hdr > div > a{grid-column:2;grid-row:1;justify-content:center}
+  .mk-hdr > div > a span{display:none}
+  .mk-hdr > div > div:last-child{display:contents!important}
+  #mobMenuBtn{grid-column:1;grid-row:1;justify-self:start;padding:10px!important}
+  .hd-acc{display:none!important}
+  .hd-cart{grid-column:3;grid-row:1;justify-self:end}
+  /* hero */
+  .hero-section{height:72svh!important;min-height:480px!important}
+  .hero-copy{padding:0 18px 28px!important}
+  .hero-copy h1,.hero-copy [style*="font-size:clamp"]{line-height:.9!important}
+  .mk-down{border-bottom:none!important;text-align:left!important;padding:0!important}
+  /* colección: 2 columnas de borde a borde */
+  .col{padding:40px 0 48px}
+  .col-head{padding:0 14px;margin-bottom:16px;flex-direction:column;gap:4px}
+  .col-head h2{font-size:26px}
+  .col-head span{font-size:10px}
+  .col-grid{grid-template-columns:1fr 1fr;gap:2px;row-gap:20px}
+  .pc-meta{flex-direction:column;gap:2px;padding:10px 12px 0}
+  .pc-name{font-size:12px}
+  .pc-price{font-size:12px}
+  .pc-badge{top:8px;left:8px;font-size:8px;padding:4px 6px}
+  /* lookbook: carrusel deslizable */
+  .look-head{padding:0 14px 12px}
+  .look-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding:0 14px 8px;scrollbar-width:none}
+  .look-track::-webkit-scrollbar{display:none}
+  .look figure{flex:0 0 82%;scroll-snap-align:start;aspect-ratio:3/4}
+  .look figcaption{font-size:20px;padding:80px 18px 20px}
+  /* beneficios compactos */
+  .perks{grid-template-columns:1fr;margin-top:32px}
+  .perks div{padding:16px 14px;border-right:none;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .perks b{margin:0;font-size:10px}
+  .perks span{font-size:12px;text-align:right}
+  /* quick view = hoja inferior */
+  .qv{top:auto;left:0;right:0;width:100%;max-height:88svh;border-left:none;border-radius:16px 16px 0 0;transform:translateY(100%)}
+  .qv.open{transform:none}
+  .qv-img{height:44svh}
+  .qv-img img{object-fit:contain;background:#e6e6e6}
+  .qv-body{padding:18px 16px 24px}
+  .qv-sizes button{flex:1;min-width:0}
+}
+</style>
 </head>
 <body>
 
@@ -187,7 +325,7 @@ setTimeout(killSplash,3000);
 </div>
 
 <!-- HEADER -->
-<header style="position:sticky;top:0;z-index:50;background:rgba(0,0,0,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.06)">
+<header class="mk-hdr" style="position:sticky;top:0;z-index:50;background:rgba(0,0,0,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.06)">
   <div style="max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px">
 
     <!-- Logo -->
@@ -205,7 +343,8 @@ setTimeout(killSplash,3000);
 
     <!-- CTA -->
     <div style="flex:1;display:flex;justify-content:flex-end;align-items:center;gap:12px">
-      <a href="catalogo.html" style="background:#fff;color:#000;font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:10px 22px;border-radius:9999px;border:none;transition:all .2s;text-decoration:none" onmouseover="this.style.background='rgba(255,255,255,.85)'" onmouseout="this.style.background='#fff'">Explorar →</a>
+      <button class="hd-ic hd-acc" aria-label="Mi cuenta" onclick="openTiendaProfile()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
+      <button class="hd-ic hd-cart" aria-label="Carrito" onclick="mkOpenCart()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span id="mkCount" class="hd-badge">0</span></button>
       <!-- Hamburguesa solo en móvil -->
       <button id="mobMenuBtn" onclick="toggleMobMenu()" style="display:none;background:none;border:none;cursor:pointer;padding:4px;flex-direction:column;gap:5px;align-items:center;justify-content:center">
         <span style="display:block;width:22px;height:2px;background:#fff;border-radius:2px"></span>
@@ -222,7 +361,6 @@ setTimeout(killSplash,3000);
   <button onclick="toggleMobMenu()" style="position:absolute;top:20px;right:20px;background:none;border:none;color:#fff;font-size:28px;cursor:pointer;line-height:1">✕</button>
   <img src="images/logo.png" alt="DFORZZE" style="height:48px;width:auto;filter:brightness(0) invert(1);margin-bottom:48px;opacity:.6">
   <a href="tienda.html" onclick="toggleMobMenu()" style="color:#fff;font-weight:800;font-size:32px;letter-spacing:-.02em;text-transform:uppercase;text-decoration:none;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.08);width:80%;text-align:center">Tienda</a>
-  <a href="catalogo.html" onclick="toggleMobMenu()" style="color:rgba(255,255,255,.7);font-weight:700;font-size:28px;letter-spacing:-.02em;text-transform:uppercase;text-decoration:none;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.08);width:80%;text-align:center">Catálogo</a>
   <a href="dforzze.html" onclick="toggleMobMenu()" style="color:rgba(255,255,255,.7);font-weight:700;font-size:28px;letter-spacing:-.02em;text-transform:uppercase;text-decoration:none;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.08);width:80%;text-align:center">Membership</a>
   <a href="about.html" onclick="toggleMobMenu()" style="color:rgba(255,255,255,.7);font-weight:700;font-size:28px;letter-spacing:-.02em;text-transform:uppercase;text-decoration:none;padding:16px 0;width:80%;text-align:center">About</a>
 </div>
@@ -236,7 +374,7 @@ function toggleMobMenu(){
 </script>
 
 <!-- HERO -->
-<section class="hero-section" style="height:100vh;min-height:700px;position:relative;background:#000;overflow:hidden">
+<section class="hero-section" style="height:82vh;min-height:560px;position:relative;background:#000;overflow:hidden">
 
   <!-- Image full background — desktop: banner, móvil: carriti -->
   <img src="images/piero.jpg" alt="Polo DFZZE Studio, vista de espaldas" class="hero-img-desktop" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%">
@@ -264,13 +402,7 @@ function toggleMobMenu(){
 
     <p class="fade-up" style="color:rgba(255,255,255,.55);font-size:14px;line-height:1.75;max-width:300px;margin-bottom:40px;animation-delay:.5s;font-weight:400;letter-spacing:.01em">Piezas que no se repiten.<br>Acceso limitado.<br>Lo que llevas dice dónde estás.</p>
 
-    <div class="fade-up" style="display:flex;flex-wrap:wrap;gap:12px;animation-delay:.65s">
-      <a href="catalogo.html" style="display:inline-flex;align-items:center;gap:10px;background:#fff;color:#000;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:14px 32px;border-radius:9999px;transition:all .3s" onmouseover="this.style.background='rgba(255,255,255,.88)';this.style.gap='14px'" onmouseout="this.style.background='#fff';this.style.gap='10px'">
-        Explorar tienda
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
-      <a href="dforzze.html" style="display:inline-flex;align-items:center;color:rgba(255,255,255,.35);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:14px 16px;transition:color .3s;border:1px solid rgba(255,255,255,.12);border-radius:9999px;padding:14px 24px" onmouseover="this.style.color='rgba(255,255,255,.8)';this.style.borderColor='rgba(255,255,255,.3)'" onmouseout="this.style.color='rgba(255,255,255,.35)';this.style.borderColor='rgba(255,255,255,.12)'">Members Club →</a>
-    </div>
+    <a href="#coleccion" class="fade-up mk-down" style="animation-delay:.65s">Ver la colección ↓</a>
 
     </div>
 
@@ -278,33 +410,216 @@ function toggleMobMenu(){
 
 </section>
 
-<!-- FEATURE CARDS — justo debajo del hero -->
-<!-- 2 CARDS GRANDES -->
-<div class="feature-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#111;margin:0;padding:0">
 
-  <!-- Card 1 — Motora -->
-  <div class="card" style="position:relative;overflow:hidden;aspect-ratio:4/5;cursor:pointer">
-    <img src="images/motora.jpg" alt="DFORZZE" style="width:100%;height:100%;object-fit:cover;object-position:center 60%;transition:transform .8s cubic-bezier(.16,1,.3,1)">
-    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 50%)"></div>
-    <div class="card-copy" style="position:absolute;bottom:0;left:0;right:0;padding:40px 48px">
-      <p style="color:#fff;font-weight:800;font-size:28px;letter-spacing:-.02em;line-height:1.2;margin-bottom:24px">No es moda.<br>Es posición.</p>
-      <a href="catalogo.html" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:#000;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:13px 28px;border-radius:9999px;transition:all .3s" onmouseover="this.style.background='rgba(255,255,255,.88)'" onmouseout="this.style.background='#fff'">Ver colección</a>
-    </div>
+<section class="col" id="coleccion">
+  <div class="col-head"><h2>La colección</h2><span id="colCount">Sin restock</span></div>
+  <div class="col-grid"><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div></div>
+</section>
+<section class="look">
+  <div class="look-head">Lookbook</div>
+  <div class="look-track">
+    <figure><img src="images/motora.jpg" alt=""><figcaption>No es moda.<br>Es posición.</figcaption></figure>
+    <figure><img src="images/verano.jpg" alt=""><figcaption>Lo que llevas<br>dice quién eres.</figcaption></figure>
   </div>
+</section>
+<section class="perks">
+  <div><b>Envíos a todo el Perú</b><span>3-5 días hábiles</span></div>
+  <div><b>Sin restock</b><span>Cuando se acaba, no vuelve</span></div>
+  <div><b>Pedido por WhatsApp</b><span>Confirmas y pagas por Yape o Plin</span></div>
+</section>
 
-  <!-- Card 2 — Verano -->
-  <div class="card" style="position:relative;overflow:hidden;aspect-ratio:4/5;cursor:pointer">
-    <img src="images/verano.jpg" alt="DFORZZE" style="width:100%;height:100%;object-fit:cover;object-position:center 60%;transition:transform .8s cubic-bezier(.16,1,.3,1)">
-    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 50%)"></div>
-    <div class="card-copy" style="position:absolute;bottom:0;left:0;right:0;padding:40px 48px">
-      <p style="color:#fff;font-weight:800;font-size:28px;letter-spacing:-.02em;line-height:1.2;margin-bottom:24px">Lo que llevas<br>dice quién eres.</p>
-      <a href="catalogo.html" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:#000;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:13px 28px;border-radius:9999px;transition:all .3s" onmouseover="this.style.background='rgba(255,255,255,.88)'" onmouseout="this.style.background='#fff'">Explorar</a>
-    </div>
+<!-- QUICK VIEW (panel en desktop, hoja inferior en móvil) -->
+<div id="qvOv" class="qv-ov" onclick="mkCloseAll()"></div>
+<aside id="qv" class="qv" aria-hidden="true">
+  <button class="qv-x" onclick="mkClose()" aria-label="Cerrar">✕</button>
+  <div class="qv-img"><img id="qvImg" src="" alt=""></div>
+  <div class="qv-body">
+    <p id="qvName" class="qv-name"></p>
+    <p id="qvPrice" class="qv-price"></p>
+    <p class="qv-lbl">Talla</p>
+    <div id="qvSizes" class="qv-sizes"></div>
+    <button id="qvAdd" class="qv-add" onclick="mkAdd()">Elige una talla</button>
+    <p class="qv-note">Envío a todo el Perú · Pago por Yape / Plin</p>
   </div>
+</aside>
 
-</div>
+<!-- CARRITO -->
+<aside id="cart" class="qv cart" aria-label="Carrito">
+  <div class="cart-h"><p>Tu carrito</p><button onclick="mkCloseCart()" aria-label="Cerrar">✕</button></div>
+  <div id="cartBody" class="cart-b"></div>
+  <div id="cartFoot" class="cart-f">
+    <div class="cart-row"><span>Total</span><b id="cartTotal">S/ 0</b></div>
+    <button class="qv-add wa-btn" onclick="sendWhatsApp()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg> Pedir por WhatsApp</button>
+    <p class="qv-note">Te confirmamos stock y envío por WhatsApp. Pagas por Yape o Plin.</p>
+  </div>
+</aside>
+<a class="wa-float" href="https://wa.me/51947297117" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg></a>
+<script src="dforzze-sync.js?v=3"></script>
+<script>
+// ============================================================
+// TIENDA DFORZZE — productos, tallas, carrito y pedido por WhatsApp
+// Los productos se editan desde el panel de admin (admin.html).
+// ============================================================
+var WA_NUMBER = '51947297117';   // número que recibe los pedidos
+var CART_KEY  = 'dforzze_cart_wa';
 
-<!-- COLECCION PLACEHOLDER -->
+// Respaldo si la nube no responde (misma lista que el panel de admin)
+var DEFAULT_PRODUCTS = [
+  { id:'prod_1', name:'DFORZZE SHORT 01', category:'Pantalones', price:80, image:'images/1.png', sizes:[{size:'S',stock:10},{size:'M',stock:8},{size:'L',stock:5},{size:'XL',stock:3}], lowStockThreshold:5 },
+  { id:'prod_2', name:'DFORZZE SHORT 02', category:'Pantalones', price:80, image:'images/2.png', sizes:[{size:'S',stock:6},{size:'M',stock:4},{size:'L',stock:2},{size:'XL',stock:0}], lowStockThreshold:5 },
+  { id:'prod_3', name:'DFORZZE TEE SAKURA', category:'Camisetas', price:70, image:'images/polosakura.png', sizes:[{size:'S',stock:0},{size:'M',stock:0},{size:'L',stock:0}], lowStockThreshold:5 },
+  { id:'prod_4', name:'DFORZZE TEE SAKURA 02', category:'Camisetas', price:70, image:'images/polosakura2.png', sizes:[{size:'S',stock:0},{size:'M',stock:0},{size:'L',stock:0}], lowStockThreshold:5 },
+  { id:'prod_5', name:'DFORZZE ZIP HOODIE', category:'Hoodies', price:110, image:'images/ziphodie.png', sizes:[{size:'S',stock:0},{size:'M',stock:0},{size:'L',stock:0},{size:'XL',stock:0}], lowStockThreshold:5 }
+];
+
+var MK_P = [], mkCur = null, mkSize = null;
+
+function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function money(n){ n = Number(n)||0; return 'S/ ' + (n % 1 ? n.toFixed(2) : n); }
+function totalStock(p){ return (p.sizes||[]).reduce(function(s,x){ return s + (Number(x.stock)||0); }, 0); }
+function prodImage(p){ return p.image || (p.images && p.images[0]) || ''; }
+
+// ── Productos ────────────────────────────────────────────────
+function renderProducts(list){
+  MK_P = (list||[]).filter(function(p){ return p && p.name && p.status !== 'hidden'; });
+  // Disponibles primero, agotados al final
+  MK_P.sort(function(a,b){ return (totalStock(b)>0) - (totalStock(a)>0); });
+  var grid = document.querySelector('.col-grid');
+  if(!MK_P.length){ grid.innerHTML = '<p class="col-empty">Pronto nuevo drop. Síguenos en Instagram para enterarte primero.</p>'; return; }
+  var h = '';
+  MK_P.forEach(function(p,k){
+    var st = totalStock(p), th = p.lowStockThreshold || 5, badge = '';
+    if(st === 0) badge = '<span class="pc-badge pc-out">Agotado</span>';
+    else if(st <= th) badge = '<span class="pc-badge">Últimas ' + st + '</span>';
+    h += '<button class="pc' + (st===0?' is-out':'') + '" onclick="mkOpen(' + k + ')">' +
+           '<span class="pc-img"><img src="' + esc(prodImage(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' + badge + '</span>' +
+           '<span class="pc-meta"><span class="pc-name">' + esc(p.name) + '</span><span class="pc-price">' + money(p.price) + '</span></span>' +
+         '</button>';
+  });
+  grid.innerHTML = h;
+  var c = document.getElementById('colCount');
+  if(c) c.textContent = MK_P.length + (MK_P.length === 1 ? ' pieza' : ' piezas') + ' · sin restock';
+}
+
+function loadProducts(){
+  var done = false;
+  function finish(list){ if(done) return; done = true; renderProducts(list && list.length ? list : DEFAULT_PRODUCTS); }
+  setTimeout(function(){ finish(null); }, 7000);   // si la nube tarda, mostrar respaldo
+  try{
+    if(typeof DforzzeSync !== 'undefined') DforzzeSync.getProducts(function(list){ finish(list); });
+    else finish(null);
+  }catch(e){ finish(null); }
+}
+
+// ── Vista rápida (panel / hoja inferior) ─────────────────────
+function mkOpen(k){
+  var p = MK_P[k]; if(!p) return;
+  mkCur = k; mkSize = null;
+  document.getElementById('qvImg').src = prodImage(p);
+  document.getElementById('qvImg').alt = p.name;
+  document.getElementById('qvName').textContent = p.name;
+  document.getElementById('qvPrice').textContent = money(p.price);
+  var h = '';
+  (p.sizes||[]).forEach(function(s){
+    var out = !(Number(s.stock) > 0);
+    h += '<button' + (out ? ' disabled title="Agotado"' : '') + ' data-size="' + esc(s.size) + '" onclick="mkPick(this)">' + esc(s.size) + '</button>';
+  });
+  document.getElementById('qvSizes').innerHTML = h;
+  var a = document.getElementById('qvAdd');
+  if(totalStock(p) === 0){ a.textContent = 'Agotado'; a.disabled = true; }
+  else { a.textContent = 'Elige una talla'; a.disabled = true; }
+  document.getElementById('qv').classList.add('open');
+  document.getElementById('qvOv').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function mkPick(b){
+  if(b.disabled) return;
+  document.querySelectorAll('#qvSizes button').forEach(function(x){ x.classList.remove('on'); });
+  b.classList.add('on'); mkSize = b.getAttribute('data-size');
+  var a = document.getElementById('qvAdd'); a.disabled = false; a.textContent = 'Agregar al carrito';
+}
+function mkClose(){
+  document.getElementById('qv').classList.remove('open');
+  document.getElementById('qvOv').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── Carrito ──────────────────────────────────────────────────
+function getCart(){ try{ return JSON.parse(localStorage.getItem(CART_KEY)||'[]'); }catch(e){ return []; } }
+function setCart(c){ localStorage.setItem(CART_KEY, JSON.stringify(c)); updateBadge(); }
+function sizeStock(id,size){
+  var p = MK_P.filter(function(x){ return x.id === id; })[0]; if(!p) return 99;
+  var s = (p.sizes||[]).filter(function(x){ return x.size === size; })[0];
+  return s ? Number(s.stock)||0 : 0;
+}
+function updateBadge(){
+  var n = getCart().reduce(function(s,i){ return s + i.qty; }, 0);
+  var b = document.getElementById('mkCount'); if(!b) return;
+  b.textContent = n; b.style.display = n ? 'flex' : 'none';
+}
+function mkAdd(){
+  var p = MK_P[mkCur]; if(!p || !mkSize) return;
+  var c = getCart(), max = sizeStock(p.id, mkSize);
+  var it = c.filter(function(i){ return i.id === p.id && i.size === mkSize; })[0];
+  if(it){ if(it.qty < max) it.qty++; }
+  else c.push({ id:p.id, name:p.name, size:mkSize, price:Number(p.price)||0, image:prodImage(p), qty:1 });
+  setCart(c);
+  mkClose();
+  mkOpenCart();
+}
+function cartQty(i,d){
+  var c = getCart(); if(!c[i]) return;
+  var max = sizeStock(c[i].id, c[i].size);
+  c[i].qty += d;
+  if(c[i].qty > max) c[i].qty = max;
+  if(c[i].qty <= 0) c.splice(i,1);
+  setCart(c); renderCart();
+}
+function renderCart(){
+  var c = getCart(), body = document.getElementById('cartBody'), foot = document.getElementById('cartFoot');
+  if(!c.length){
+    body.innerHTML = '<p class="cart-empty">Tu carrito está vacío.</p>';
+    foot.style.display = 'none'; return;
+  }
+  var h = '', tot = 0;
+  c.forEach(function(i,k){
+    tot += i.price * i.qty;
+    h += '<div class="ci"><img src="' + esc(i.image) + '" alt=""><div class="ci-info">' +
+           '<p class="ci-name">' + esc(i.name) + '</p><p class="ci-sub">Talla ' + esc(i.size) + ' · ' + money(i.price) + '</p>' +
+           '<div class="ci-qty"><button onclick="cartQty(' + k + ',-1)" aria-label="Quitar uno">−</button><span>' + i.qty + '</span><button onclick="cartQty(' + k + ',1)" aria-label="Agregar uno">+</button></div>' +
+         '</div><p class="ci-tot">' + money(i.price * i.qty) + '</p></div>';
+  });
+  body.innerHTML = h;
+  document.getElementById('cartTotal').textContent = money(tot);
+  foot.style.display = 'block';
+}
+function mkOpenCart(){
+  renderCart();
+  document.getElementById('cart').classList.add('open');
+  document.getElementById('qvOv').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function mkCloseCart(){
+  document.getElementById('cart').classList.remove('open');
+  document.getElementById('qvOv').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function sendWhatsApp(){
+  var c = getCart(); if(!c.length) return;
+  var tot = 0, lines = c.map(function(i){ tot += i.price*i.qty; return '• ' + i.name + ' — talla ' + i.size + ' x' + i.qty + ' (' + money(i.price*i.qty) + ')'; });
+  var msg = 'Hola DFORZZE, quiero hacer este pedido:\n\n' + lines.join('\n') + '\n\nTotal: ' + money(tot) + '\n\n¿Me confirman disponibilidad y envío?';
+  window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ mkClose(); mkCloseCart(); } });
+
+// Cierra panel o carrito al tocar el fondo
+function mkCloseAll(){ mkClose(); mkCloseCart(); }
+
+loadProducts();
+updateBadge();
+
+</script>
+
 <!-- FOOTER -->
 <footer style="background:#000;border-top:1px solid rgba(255,255,255,.04);padding:32px 0">
 <div style="max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
@@ -380,7 +695,7 @@ function toggleMobMenu(){
       <p id="tpProgHint" style="font-size:11px;color:rgba(0,0,0,.4);margin-top:8px;text-align:center"></p>
     </div>
     <div style="padding:16px 28px;display:flex;flex-direction:column;gap:8px">
-      <a href="catalogo.html" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid #e8e8e8;border-radius:2px;background:#fff;text-decoration:none;transition:all .2s" onmouseover="this.style.borderColor='#000'" onmouseout="this.style.borderColor='#e8e8e8'">
+      <a href="tienda.html#coleccion" onclick="closeTiendaProfile()" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid #e8e8e8;border-radius:2px;background:#fff;text-decoration:none;transition:all .2s" onmouseover="this.style.borderColor='#000'" onmouseout="this.style.borderColor='#e8e8e8'">
         <div style="width:36px;height:36px;background:#000;border-radius:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         </div>
@@ -413,6 +728,7 @@ function updateTiendaUI(){
   var u = getUser();
   var cta = document.getElementById('tiendaCtaBtn');
   var prof = document.getElementById('tiendaProfBtn');
+  if(!cta || !prof) return;   // la tienda usa el ícono de cuenta del header
   if(u){
     cta.style.display = 'none';
     prof.style.display = 'flex';

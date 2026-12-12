@@ -98,8 +98,10 @@ var DforzzeSync = (function(){
 
   function getProducts(cb){
     read('products', function(err, data){
-      var prods = err ? [] : (data.products || []);
-      // Si no hay productos en la nube, usar defaults del código
+      // Si la lectura FALLA, no tocar la nube: solo mostrar el respaldo local
+      if(err){ cb(typeof DEFAULT_PRODUCTS !== 'undefined' ? DEFAULT_PRODUCTS : []); return; }
+      var prods = (data && data.products) || [];
+      // Solo si la nube respondió y está vacía, sembrar los defaults del código
       if(prods.length === 0 && typeof DEFAULT_PRODUCTS !== 'undefined'){
         prods = DEFAULT_PRODUCTS;
         write('products', { products: prods }, null);
