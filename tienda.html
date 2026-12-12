@@ -777,10 +777,13 @@ var ckLfLoading = null;
 function ckLoadLeaflet(){
   if(window.L) return Promise.resolve();
   if(ckLfLoading) return ckLfLoading;
-  ckLfLoading = new Promise(function(ok, fail){
-    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css'; document.head.appendChild(css);
-    var s = document.createElement('script'); s.src = 'vendor/leaflet/leaflet.js'; s.onload = ok; s.onerror = fail; document.head.appendChild(s);
-  });
+  var load = function(tag, attrs){ return new Promise(function(ok, fail){
+    var el = document.createElement(tag); for(var k in attrs) el[k] = attrs[k];
+    el.onload = ok; el.onerror = fail; document.head.appendChild(el); }); };
+  ckLfLoading = Promise.all([
+    load('link', { rel:'stylesheet', href:'vendor/leaflet/leaflet.css' }),
+    load('script', { src:'vendor/leaflet/leaflet.js' })
+  ]).catch(function(e){ ckLfLoading = null; throw e; });
   return ckLfLoading;
 }
 var ckMap = null, ckPin = null;
@@ -790,14 +793,31 @@ function ckInitMap(){
     if(!document.getElementById('ckMap')) return;
     var d = ckData(), start = (d.lat && d.lng) ? [d.lat, d.lng] : [-12.0864, -77.0428];
     ckMap = L.map('ckMap', { zoomControl:true, attributionControl:true }).setView(start, d.lat ? 16 : 11);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(ckMap);
+    ckTiles(0);
     var icon = L.divIcon({ className:'ck-pin', html:'<span></span>', iconSize:[30,42], iconAnchor:[15,40] });
     ckPin = L.marker(start, { draggable:true, icon:icon });
     if(d.lat) ckPin.addTo(ckMap);
     ckPin.on('dragend', function(){ var p = ckPin.getLatLng(); ckSetPin(p.lat, p.lng, false); });
     ckMap.on('click', function(e){ ckSetPin(e.latlng.lat, e.latlng.lng, false); });
     setTimeout(function(){ ckMap.invalidateSize(); }, 50);
+    setTimeout(function(){ if(ckMap) ckMap.invalidateSize(); }, 500);
   }).catch(function(){ box.innerHTML = '<p class="ck-tip" style="padding:20px">No se pudo cargar el mapa. Escribe bien tu dirección y te confirmamos el delivery por WhatsApp.</p>'; });
+}
+// Mapas de respaldo: si uno no carga, pasa al siguiente
+var CK_TILES = [
+  ['https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', '© OpenStreetMap © CARTO', 'abcd'],
+  ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© OpenStreetMap', ''],
+  ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', '© Esri', '']
+];
+var ckTileLayer = null;
+function ckTiles(i){
+  if(!ckMap || i >= CK_TILES.length) return;
+  if(ckTileLayer) ckMap.removeLayer(ckTileLayer);
+  var t = CK_TILES[i], fails = 0, oks = 0;
+  ckTileLayer = L.tileLayer(t[0], { maxZoom:19, attribution:t[1], subdomains:t[2] || 'abc' });
+  ckTileLayer.on('tileload', function(){ oks++; });
+  ckTileLayer.on('tileerror', function(){ fails++; if(fails >= 3 && oks === 0) ckTiles(i + 1); });
+  ckTileLayer.addTo(ckMap);
 }
 function ckSetPin(lat, lng, center){
   var d = ckReadDatos(); d.lat = +lat.toFixed(6); d.lng = +lng.toFixed(6); ckSave(d);
