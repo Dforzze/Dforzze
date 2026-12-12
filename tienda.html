@@ -260,6 +260,15 @@ button{font-family:inherit;cursor:pointer}
 .ck-sr{display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.6);padding:3px 0}
 .ck-sr b{color:#fff;font-weight:600}
 .ck-sr.warn b{color:#ff8a8a}
+.ck-pinok{font-size:13px;color:rgba(255,255,255,.8);margin-top:10px;line-height:1.5}
+.ck-pinok:empty{display:none}
+.ck-pinok b{color:#7be0a6}
+.ck-geo{width:100%;height:44px;background:#fff;color:#000;border:none;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ck-search{display:flex;margin:8px 0}
+.ck-search input{flex:1;min-width:0;background:#151515;border:1px solid rgba(255,255,255,.14);border-right:none;color:#fff;font:inherit;font-size:14px;padding:10px 12px;outline:none}
+.ck-search button{background:#151515;border:1px solid rgba(255,255,255,.14);color:#fff;font:inherit;font-size:12px;font-weight:700;padding:0 14px;cursor:pointer}
+.ck-pinok .warn{color:#ff8a8a}
+.ck-hint{font-style:normal;color:#f4a7c3;text-transform:none;letter-spacing:0}
 .ck-sr.tot{margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
 .ck-sr.tot span{font-size:11px;letter-spacing:.16em;text-transform:uppercase}
 .ck-sr.tot b{font-size:18px}
@@ -823,6 +832,35 @@ function ckSetPin(lat, lng, center){
   if(ckPin && ckMap){ ckPin.setLatLng([lat, lng]); if(!ckMap.hasLayer(ckPin)) ckPin.addTo(ckMap); if(center) ckMap.setView([lat, lng], 16); }
   var f = document.getElementById('fMap'); if(f) f.classList.remove('bad');
   ckShipUI();
+  ckPinLabel('Buscando la dirección…');
+  clearTimeout(ckRevT); ckRevT = setTimeout(function(){ ckReverse(lat, lng); }, 700);
+}
+var ckRevT = null, ckRevN = 0;
+function ckPinLabelMsg(t){ var el = document.getElementById('ckPinOk'); if(el) el.innerHTML = '<span class="warn">' + esc(t) + '</span>'; }
+function ckPinLabel(txt){
+  var el = document.getElementById('ckPinOk'), d = ckData(); if(!el) return;
+  if(!(d.lat && d.lng)){ el.innerHTML = ''; return; }
+  var s = ckShip(d);
+  el.innerHTML = '<b>✓ Ubicación marcada</b>' + (txt ? '<br>' + esc(txt) : '') +
+    (s === null ? '<br><span class="warn">Fuera de nuestra zona de delivery</span>' : '');
+}
+function ckReverse(lat, lng){
+  var n = ++ckRevN;
+  fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&accept-language=es&lat=' + lat + '&lon=' + lng)
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(n !== ckRevN) return;
+      var a = (j && j.address) || {};
+      var calle = [a.road || a.pedestrian || a.residential || '', a.house_number || ''].join(' ').trim();
+      var dist = a.suburb || a.city_district || a.town || a.city || a.county || '';
+      var dis = document.getElementById('ckDis'), dir = document.getElementById('ckDir');
+      if(dis && dist){ dis.value = dist; dis.closest('.ck-f').classList.remove('bad'); }
+      if(dir && calle){ dir.value = calle + (a.house_number ? '' : ' '); dir.closest('.ck-f').classList.remove('bad'); }
+      var d = ckReadDatos(); ckSave(d);
+      ckPinLabel([calle, dist].filter(Boolean).join(', ') || 'Revisa y completa tu dirección arriba');
+      if(dir && calle && !a.house_number){ dir.closest('.ck-f').querySelector('span').innerHTML = 'Dirección <em class="ck-hint">· agrega tu número / dpto.</em>'; }
+    })
+    .catch(function(){ if(n === ckRevN) ckPinLabel('Escribe tu dirección arriba'); });
 }
 function ckGeo(btn){
   if(!navigator.geolocation){ btn.textContent = 'Tu navegador no lo permite'; return; }
@@ -832,13 +870,15 @@ function ckGeo(btn){
   }, function(){ btn.textContent = 'Sin permiso · mueve el pin'; }, { enableHighAccuracy:true, timeout:12000 });
 }
 function ckBuscar(btn){
-  var q = ((document.getElementById('ckDir')||{}).value || '') + ', ' + ((document.getElementById('ckDis')||{}).value || '') + ', Lima, Perú';
-  btn.textContent = 'Buscando…';
+  var q = (document.getElementById('ckBusca')||{}).value || '';
+  if(q.trim().length < 4){ document.getElementById('ckBusca').focus(); return; }
+  q += ', Lima, Perú';
+  btn.textContent = '…';
   fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pe&viewbox=-77.25,-11.70,-76.70,-12.45&bounded=1&q=' + encodeURIComponent(q))
     .then(function(r){ return r.json(); })
-    .then(function(a){ btn.textContent = '🔎 Buscar mi dirección';
-      if(a && a[0]) ckSetPin(+a[0].lat, +a[0].lon, true); else btn.textContent = 'No encontrada · mueve el pin'; })
-    .catch(function(){ btn.textContent = 'No encontrada · mueve el pin'; });
+    .then(function(a){ btn.textContent = 'Buscar';
+      if(a && a[0]) ckSetPin(+a[0].lat, +a[0].lon, true); else ckPinLabelMsg('No encontramos esa dirección. Toca el mapa o mueve el pin.'); })
+    .catch(function(){ btn.textContent = 'Buscar'; ckPinLabelMsg('No encontramos esa dirección. Toca el mapa o mueve el pin.'); });
 }
 function ckShipUI(){
   var d = ckData(), el = document.getElementById('ckShipInfo'); if(!el) return;
@@ -864,12 +904,13 @@ function ckRenderDatos(body, foot){
       '<button type="button" data-e="shalom" onclick="ckEnt(\'shalom\')"><b>Shalom</b><small>Provincias · S/ ' + SHALOM_PRECIO + '</small></button>' +
     '</div></div>' +
     '<div id="ckLima">' +
-      inp('ckDis','fDis','Distrito','distrito',' autocomplete="address-level2" placeholder="Ej: San Miguel"') +
+      '<div class="ck-f" id="fMap"><span>1. Marca tu casa en el mapa</span>' +
+        '<button type="button" class="ck-geo" onclick="ckGeo(this)">📍 Usar mi ubicación</button>' +
+        '<div class="ck-search"><input id="ckBusca" placeholder="o busca: Av. La Marina 123, San Miguel" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ckBuscar(this.nextSibling)}"><button type="button" onclick="ckBuscar(this)">Buscar</button></div>' +
+        '<div id="ckMap" class="ck-map"></div><p id="ckPinOk" class="ck-pinok"></p><p class="ck-tip">Toca el mapa o arrastra el pin hasta tu casa.</p></div>' +
+      inp('ckDis','fDis','2. Revisa tu distrito','distrito',' autocomplete="address-level2" placeholder="Ej: San Miguel"') +
       inp('ckDir','fDir','Dirección','direccion',' autocomplete="street-address" placeholder="Calle, número, dpto."') +
       inp('ckRef','fRef','Referencia (opcional)','referencia','') +
-      '<div class="ck-f" id="fMap"><span>Marca tu casa en el mapa</span>' +
-        '<div class="ck-mapbtns"><button type="button" onclick="ckGeo(this)">📍 Usar mi ubicación</button><button type="button" onclick="ckBuscar(this)">🔎 Buscar mi dirección</button></div>' +
-        '<div id="ckMap" class="ck-map"></div><p class="ck-tip">Toca el mapa o arrastra el pin hasta tu casa.</p></div>' +
     '</div>' +
     '<div id="ckShalom">' +
       inp('ckDni','fDni','DNI (para recoger en Shalom)','dni',' inputmode="numeric" maxlength="8" placeholder="8 dígitos"') +
@@ -881,6 +922,7 @@ function ckRenderDatos(body, foot){
     '<button class="qv-add" onclick="ckDatosOk()">Continuar al pago</button>' +
     '<button class="ck-back" onclick="ckGo(\'cart\')">← Volver al carrito</button>';
   ckShowEnt(e);
+  var dd = ckData(); if(dd.lat) ckPinLabel([dd.direccion, dd.distrito].filter(Boolean).join(', '));
 }
 function ckShowEnt(e){
   [].forEach.call(document.querySelectorAll('.ck-tog3 button'), function(b){ b.classList.toggle('on', b.getAttribute('data-e') === e); });
