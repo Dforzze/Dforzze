@@ -274,7 +274,8 @@ function killSplash(){var s=document.getElementById('splash');if(s){s.style.opac
     // Cargar src desde data-src
     var source = vid.querySelector('source[data-src]');
     if(source && !source.src){
-      source.src = source.getAttribute('data-src');
+      var mob = window.innerWidth < 768 && source.getAttribute('data-src-mobile');
+      source.src = mob || source.getAttribute('data-src');
       vid.load();
     }
 
@@ -346,8 +347,8 @@ function killSplash(){var s=document.getElementById('splash');if(s){s.style.opac
 <!-- HERO -->
 <section style="position:relative;flex:1;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden">
 <div style="position:absolute;inset:0;overflow:hidden">
-<video loop muted playsinline webkit-playsinline disableremoteplayback poster="images/video-poster.jpg" id="heroVid" style="width:100%;height:100%;object-fit:cover;will-change:transform;pointer-events:none">
-<source data-src="https://res.cloudinary.com/dbn4m7yet/video/upload/v1778550253/promo_n9bj8f.mp4" type="video/mp4">
+<video loop muted playsinline webkit-playsinline disableremoteplayback poster="images/video-poster.jpg" id="heroVid" style="width:100%;height:100%;object-fit:cover;will-change:transform;transform:translate3d(0,0,0) scale(1.1);pointer-events:none">
+<source data-src="https://res.cloudinary.com/dbn4m7yet/video/upload/q_auto,w_1280,vc_auto,ac_none/v1778550253/promo_n9bj8f.mp4" data-src-mobile="https://res.cloudinary.com/dbn4m7yet/video/upload/q_auto,w_720,vc_auto,ac_none/v1778550253/promo_n9bj8f.mp4" type="video/mp4">
 </video><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,.5) 50%,rgba(0,0,0,.3))"></div>
 </div>
 <div style="position:relative;z-index:10;max-width:1280px;margin:0 auto;padding:80px 24px 0;width:100%" class="hero-content-pad">
@@ -532,7 +533,7 @@ function killSplash(){var s=document.getElementById('splash');if(s){s.style.opac
 
   <!-- Bottom row -->
   <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
-    <p style="color:rgba(255,255,255,.12);font-size:11px;letter-spacing:.05em">© 2025 DFORZZE. Todos los derechos reservados.</p>
+    <p style="color:rgba(255,255,255,.12);font-size:11px;letter-spacing:.05em">© 2026 DFORZZE. Todos los derechos reservados.</p>
     <div style="display:flex;gap:20px;flex-wrap:wrap">
       <a href="terminos.html" style="color:rgba(255,255,255,.2);font-size:11px;letter-spacing:.03em;transition:color .3s" onmouseover="this.style.color='rgba(255,255,255,.5)'" onmouseout="this.style.color='rgba(255,255,255,.2)'">Términos</a>
       <a href="envios.html" style="color:rgba(255,255,255,.2);font-size:11px;letter-spacing:.03em;transition:color .3s" onmouseover="this.style.color='rgba(255,255,255,.5)'" onmouseout="this.style.color='rgba(255,255,255,.2)'">Envíos</a>
@@ -890,15 +891,25 @@ var ErrorHandler = {
 };
 
 // ===== SCROLL =====
-var sY=0;
-window.addEventListener('scroll',function(){
+var sY=0,_scrollTick=false,_hdrSmall=null;
+function _onScrollFrame(){
+  _scrollTick=false;
   sY=window.scrollY;
-  var h=document.getElementById('hdr');
-  if(sY>50){h.style.background='rgba(255,255,255,.9)';h.style.boxShadow='0 1px 0 rgba(0,0,0,.05)';document.getElementById('hdrIn').style.height='48px';document.getElementById('hdrLogo').style.height='40px';document.getElementById('hdrTxt').style.fontSize='10px'}
-  else{h.style.background='rgba(255,255,255,.95)';h.style.boxShadow='none';document.getElementById('hdrIn').style.height='64px';document.getElementById('hdrLogo').style.height='48px';document.getElementById('hdrTxt').style.fontSize='14px'}
-  var v=document.getElementById('heroVid');if(v)v.style.transform='translateY('+sY*.35+'px) scale(1.1)';
+  var small=sY>50;
+  if(small!==_hdrSmall){
+    _hdrSmall=small;
+    var h=document.getElementById('hdr');
+    if(small){h.style.background='rgba(255,255,255,.9)';h.style.boxShadow='0 1px 0 rgba(0,0,0,.05)';document.getElementById('hdrIn').style.height='48px';document.getElementById('hdrLogo').style.height='40px';document.getElementById('hdrTxt').style.fontSize='10px'}
+    else{h.style.background='rgba(255,255,255,.95)';h.style.boxShadow='none';document.getElementById('hdrIn').style.height='64px';document.getElementById('hdrLogo').style.height='48px';document.getElementById('hdrTxt').style.fontSize='14px'}
+  }
+  // Parallax solo mientras el video está en pantalla
+  var v=document.getElementById('heroVid');
+  if(v&&sY<window.innerHeight*1.2)v.style.transform='translate3d(0,'+(sY*.35)+'px,0) scale(1.1)';
   var max=document.documentElement.scrollHeight-window.innerHeight;
   document.getElementById('scrollProg').style.width=max>0?Math.min(sY/max*100,100)+'%':'0%';
+}
+window.addEventListener('scroll',function(){
+  if(!_scrollTick){_scrollTick=true;requestAnimationFrame(_onScrollFrame);}
 },{passive:true});
 
 // ===== MOBILE MENU =====
