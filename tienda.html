@@ -252,8 +252,8 @@ button{font-family:inherit;cursor:pointer}
 .ck-pay{text-align:center;padding:18px 0 6px}
 .ck-amt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .ck-amt b{display:block;font-size:40px;letter-spacing:0;color:#fff;margin:4px 0 2px}
-.ck-qr{display:inline-block;margin:14px 0 10px;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(116,20,150,.35)}
-.ck-qr img{display:block;width:230px;height:auto}
+.ck-qr{display:inline-block;background:#fff;padding:8px;margin:14px 0 10px;border-radius:14px}
+.ck-qr img{display:block;width:210px;height:210px}
 .ck-who{font-size:13px;color:rgba(255,255,255,.75)}
 .ck-who b{color:#fff}
 .ck-mini{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
@@ -712,7 +712,7 @@ function mkCloseCart(){
 }
 // ── Checkout con Yape (pago primero) ──────────────────────────
 // CAMBIA AQUÍ tus datos de Yape:
-var YAPE_QR     = 'images/yape-qr.jpg';
+var YAPE_QR     = 'images/yape-qr.png';
 var YAPE_NAME   = 'Aldo Junior Razzeto Arroyo';
 var YAPE_NUMBER = '960996988';
 
@@ -776,8 +776,8 @@ function ckRenderPago(body, foot){
     '<div class="ck-pay">' +
       '<p class="ck-amt">Yapea exactamente<b>' + money(t) + '</b></p>' +
       '<div class="ck-qr"><img src="' + YAPE_QR + '" alt="QR de Yape"></div>' +
-      '<p class="ck-who">Yape: <b>' + ckFmtNum(YAPE_NUMBER) + '</b></p>' +
-      '<div class="ck-mini"><button type="button" onclick="ckCopy(this)">Copiar número</button><a href="' + YAPE_QR + '" download="yape-dforzze.jpg">Descargar QR</a></div>' +
+      '<p class="ck-who">A nombre de <b>' + esc(YAPE_NAME) + '</b><br>Yape: <b>' + ckFmtNum(YAPE_NUMBER) + '</b></p>' +
+      '<div class="ck-mini"><button type="button" onclick="ckCopy(this)">Copiar número</button><a href="' + YAPE_QR + '" download="yape-dforzze.png">Descargar QR</a></div>' +
       '<p class="ck-tip">¿Compras desde el celular? Copia el número y yapea, o descarga el QR y en Yape elige <i>Escanear → Galería</i>.</p>' +
     '</div>' +
     '<label class="ck-f" id="fOp"><span>N° de operación del Yape</span><input id="ckOp" inputmode="numeric" maxlength="12" placeholder="Ej: 12345678" oninput="ckCheck()"></label>' +
