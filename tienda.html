@@ -341,7 +341,22 @@ footer{position:relative;overflow:hidden}
   .ft-branch{width:200px}
 }
 </style>
-</head>
+<style>
+/* Bloques más grandes */
+.col{padding-left:24px!important;padding-right:24px!important}
+.col-head{max-width:1440px!important}
+.col-grid{max-width:1440px!important;gap:24px!important;grid-template-columns:repeat(min(var(--n,4),4),minmax(0,1fr))!important}
+.col-grid{max-width:min(1440px,calc(var(--n,4) * 360px + (var(--n,4) - 1) * 24px))!important}
+.pc-img{aspect-ratio:3/4!important}
+.pc-name{font-size:14px!important}.pc-price{font-size:14px!important}
+@media(min-width:768px){.col-head{max-width:min(1440px,calc(max(var(--n,4),2) * 360px + (max(var(--n,4),2) - 1) * 24px))!important}}
+@media(max-width:767px){
+  .col{padding-left:0!important;padding-right:0!important}
+  .col-grid{grid-template-columns:1fr 1fr!important;gap:8px!important;row-gap:24px!important;padding:0 10px!important;max-width:none!important}
+  .col-head{padding:0 10px!important}
+  .pc-name,.pc-price{font-size:13px!important}
+}
+</style></head>
 <body>
 
 <!-- SPLASH SCREEN -->
@@ -506,7 +521,6 @@ function toggleMobMenu(){
   </div>
 </aside>
 <a class="wa-float" href="https://wa.me/51947297117" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg></a>
-<script src="dforzze-sync.js?v=3"></script>
 <script>
 // ============================================================
 // TIENDA DFORZZE — productos, tallas, carrito y pedido por WhatsApp
@@ -516,12 +530,13 @@ var WA_NUMBER = '51947297117';   // número que recibe los pedidos
 var CART_KEY  = 'dforzze_cart_wa';
 var MAX_PRODUCTS = 4;            // la tienda muestra como máximo 4 prendas
 
-// Respaldo si la nube no responde (misma lista que el panel de admin)
-var DEFAULT_PRODUCTS = [
-  { id:'prod_1', name:'DFORZZE SHORT 01', category:'Pantalones', price:80, image:'images/1.png', sizes:[{size:'S',stock:10},{size:'M',stock:8},{size:'L',stock:5},{size:'XL',stock:3}], lowStockThreshold:5 },
-  { id:'prod_2', name:'DFORZZE SHORT 02', category:'Pantalones', price:80, image:'images/2.png', sizes:[{size:'S',stock:6},{size:'M',stock:4},{size:'L',stock:2},{size:'XL',stock:0}], lowStockThreshold:5 },
-  { id:'prod_4', name:'DFORZZE TEE SAKURA 02', category:'Camisetas', price:70, image:'images/polosakura2.png', sizes:[{size:'S',stock:0},{size:'M',stock:0},{size:'L',stock:0}], lowStockThreshold:5 },
-  { id:'prod_5', name:'DFORZZE ZIP HOODIE', category:'Hoodies', price:110, image:'images/ziphodie.png', sizes:[{size:'S',stock:0},{size:'M',stock:0},{size:'L',stock:0},{size:'XL',stock:0}], lowStockThreshold:5 }
+// ── TUS 4 PRENDAS ── (para cambiar nombre, precio, foto o tallas, edita aquí)
+var A = 99; // siempre disponible: el stock lo confirmas tú por WhatsApp
+var PRODUCTS = [
+  { id:'short-01', name:'DFORZZE SHORT 01',      price:80, image:'images/1.png',           sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A},{size:'XL',stock:A}] },
+  { id:'short-02', name:'DFORZZE SHORT 02',      price:80, image:'images/2.png',           sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A},{size:'XL',stock:A}] },
+  { id:'tee-sakura',    name:'DFORZZE TEE SAKURA',    price:70, image:'images/polosakura.png',  sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A}] },
+  { id:'tee-sakura-02', name:'DFORZZE TEE SAKURA 02', price:70, image:'images/polosakura2.png', sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A}] }
 ];
 
 var MK_P = [], mkCur = null, mkSize = null;
@@ -533,7 +548,7 @@ function prodImage(p){ return p.image || (p.images && p.images[0]) || ''; }
 
 // ── Productos ────────────────────────────────────────────────
 function renderProducts(list){
-  MK_P = (list||[]).filter(function(p){ return p && p.name && p.status !== 'hidden'; });
+  MK_P = (list||[]).filter(function(p){ return p && p.name && p.status !== 'hidden' && totalStock(p) > 0; });   // no se muestran agotados
   // Disponibles primero, agotados al final
   MK_P.sort(function(a,b){ return (totalStock(b)>0) - (totalStock(a)>0); });
   MK_P = MK_P.slice(0, MAX_PRODUCTS);
@@ -542,27 +557,19 @@ function renderProducts(list){
   var h = '';
   MK_P.forEach(function(p,k){
     var st = totalStock(p), th = p.lowStockThreshold || 5, badge = '';
-    if(st === 0) badge = '<span class="pc-badge pc-out">Agotado</span>';
-    else if(st <= th) badge = '<span class="pc-badge">Últimas ' + st + '</span>';
+    if(p.badge) badge = '<span class="pc-badge">' + esc(p.badge) + '</span>';
     h += '<button class="pc' + (st===0?' is-out':'') + '" onclick="mkOpen(' + k + ')">' +
            '<span class="pc-img"><img src="' + esc(prodImage(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' + badge + '</span>' +
            '<span class="pc-meta"><span class="pc-name">' + esc(p.name) + '</span><span class="pc-price">' + money(p.price) + '</span></span>' +
          '</button>';
   });
   grid.innerHTML = h;
+  document.getElementById('coleccion').style.setProperty('--n', MK_P.length);
   var c = document.getElementById('colCount');
   if(c) c.textContent = MK_P.length + (MK_P.length === 1 ? ' pieza' : ' piezas') + ' · sin restock';
 }
 
-function loadProducts(){
-  var done = false;
-  function finish(list){ if(done) return; done = true; renderProducts(list && list.length ? list : DEFAULT_PRODUCTS); }
-  setTimeout(function(){ finish(null); }, 7000);   // si la nube tarda, mostrar respaldo
-  try{
-    if(typeof DforzzeSync !== 'undefined') DforzzeSync.getProducts(function(list){ finish(list); });
-    else finish(null);
-  }catch(e){ finish(null); }
-}
+function loadProducts(){ renderProducts(PRODUCTS); }
 
 // ── Vista rápida (panel / hoja inferior) ─────────────────────
 function mkOpen(k){
@@ -603,7 +610,7 @@ function setCart(c){ localStorage.setItem(CART_KEY, JSON.stringify(c)); updateBa
 function sizeStock(id,size){
   var p = MK_P.filter(function(x){ return x.id === id; })[0]; if(!p) return 99;
   var s = (p.sizes||[]).filter(function(x){ return x.size === size; })[0];
-  return s ? Number(s.stock)||0 : 0;
+  return s ? Math.min(10, Number(s.stock)||0) : 0;
 }
 function updateBadge(){
   var n = getCart().reduce(function(s,i){ return s + i.qty; }, 0);
