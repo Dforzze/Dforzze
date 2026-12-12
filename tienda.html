@@ -275,7 +275,7 @@ button{font-family:inherit;cursor:pointer}
 .ck-pinok b{color:#7be0a6}
 @media(max-width:767px){
   .ck-f input,.ck-f textarea,.ck-search input{font-size:16px}
-  .cart.kb{top:var(--kb-top,0)!important;bottom:auto!important;height:var(--kb-h,100svh)!important;max-height:none!important;border-radius:0!important}
+  .cart.kb{top:var(--kb-top,0)!important;bottom:auto!important;height:var(--kb-h,100dvh)!important;max-height:none!important;border-radius:0!important;transform:none!important;transition:none!important}
   .cart.kb .cart-f,.cart.kb .ck-steps{display:none!important}
   .cart.kb .cart-h{padding-top:12px;padding-bottom:12px}
 }
@@ -318,7 +318,7 @@ button{font-family:inherit;cursor:pointer}
 
 .wa-float{position:fixed;bottom:22px;right:18px;z-index:9000;width:52px;height:52px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,.4)}
 @media(max-width:767px){
-  .cart{max-height:88svh}
+  .cart{max-height:88svh;max-height:88dvh}
   .cart-h,.cart-b,.cart-f{padding-left:16px;padding-right:16px}
   .wa-float{width:48px;height:48px;bottom:16px;right:14px}
   footer{padding-bottom:72px!important}
@@ -1069,23 +1069,34 @@ updateBadge();
 
 // ── Teclado del celular: que no tape lo que escribes ─────────
 (function(){
-  var vv = window.visualViewport, cart = document.getElementById('cart'); if(!vv || !cart) return;
-  var base = window.innerHeight;
+  var cart = document.getElementById('cart'); if(!cart) return;
+  var vv = window.visualViewport;
+  function typing(){
+    var el = document.activeElement;
+    return el && cart.contains(el) && /INPUT|TEXTAREA/.test(el.tagName) && !/checkbox|file|radio/.test(el.type || '');
+  }
   function fit(){
-    var mobile = window.matchMedia('(max-width:767px)').matches;
-    var typing = document.activeElement && cart.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
-    var kb = mobile && typing && (base - vv.height > 120);
+    var kb = window.matchMedia('(max-width:767px)').matches && typing();
     cart.classList.toggle('kb', kb);
-    if(kb){ cart.style.setProperty('--kb-top', vv.offsetTop + 'px'); cart.style.setProperty('--kb-h', vv.height + 'px'); }
+    if(kb){
+      var top = vv ? vv.offsetTop : 0, h = vv ? vv.height : window.innerHeight;
+      cart.style.setProperty('--kb-top', top + 'px');
+      cart.style.setProperty('--kb-h', h + 'px');
+    }
   }
   function show(){
     var el = document.activeElement; if(!el || !cart.contains(el)) return;
-    setTimeout(function(){ fit(); el.scrollIntoView({ block:'center', behavior:'smooth' }); }, 320);
+    fit();
+    [80, 300, 650].forEach(function(ms){ setTimeout(function(){
+      fit();
+      var b = document.getElementById('cartBody'), r = el.getBoundingClientRect(), br = b.getBoundingClientRect();
+      if(r.top < br.top + 10 || r.bottom > br.bottom - 10) b.scrollTop += (r.top - br.top) - (br.height - r.height) / 2;
+    }, ms); });
   }
-  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
-  window.addEventListener('orientationchange', function(){ setTimeout(function(){ base = window.innerHeight; fit(); }, 400); });
+  if(vv){ vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  window.addEventListener('resize', fit);
   cart.addEventListener('focusin', show);
-  cart.addEventListener('focusout', function(){ setTimeout(fit, 150); });
+  cart.addEventListener('focusout', function(){ setTimeout(fit, 120); });
 })();
 
 </script>
