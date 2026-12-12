@@ -462,12 +462,12 @@ function toggleMobMenu(){
 // ============================================================
 var WA_NUMBER = '51947297117';   // número que recibe los pedidos
 var CART_KEY  = 'dforzze_cart_wa';
+var MAX_PRODUCTS = 4;            // la tienda muestra como máximo 4 prendas
 
 // Respaldo si la nube no responde (misma lista que el panel de admin)
 var DEFAULT_PRODUCTS = [
   { id:'prod_1', name:'DFORZZE SHORT 01', category:'Pantalones', price:80, image:'images/1.png', sizes:[{size:'S',stock:10},{size:'M',stock:8},{size:'L',stock:5},{size:'XL',stock:3}], lowStockThreshold:5 },
   { id:'prod_2', name:'DFORZZE SHORT 02', category:'Pantalones', price:80, image:'images/2.png', sizes:[{size:'S',stock:6},{size:'M',stock:4},{size:'L',stock:2},{size:'XL',stock:0}], lowStockThreshold:5 },
-  { id:'prod_3', name:'DFORZZE TEE SAKURA', category:'Camisetas', price:70, image:'images/polosakura.png', sizes:[{size:'S',stock:0},{size:'M',stock:0},{size:'L',stock:0}], lowStockThreshold:5 },
   { id:'prod_4', name:'DFORZZE TEE SAKURA 02', category:'Camisetas', price:70, image:'images/polosakura2.png', sizes:[{size:'S',stock:0},{size:'M',stock:0},{size:'L',stock:0}], lowStockThreshold:5 },
   { id:'prod_5', name:'DFORZZE ZIP HOODIE', category:'Hoodies', price:110, image:'images/ziphodie.png', sizes:[{size:'S',stock:0},{size:'M',stock:0},{size:'L',stock:0},{size:'XL',stock:0}], lowStockThreshold:5 }
 ];
@@ -484,6 +484,7 @@ function renderProducts(list){
   MK_P = (list||[]).filter(function(p){ return p && p.name && p.status !== 'hidden'; });
   // Disponibles primero, agotados al final
   MK_P.sort(function(a,b){ return (totalStock(b)>0) - (totalStock(a)>0); });
+  MK_P = MK_P.slice(0, MAX_PRODUCTS);
   var grid = document.querySelector('.col-grid');
   if(!MK_P.length){ grid.innerHTML = '<p class="col-empty">Pronto nuevo drop. Síguenos en Instagram para enterarte primero.</p>'; return; }
   var h = '';
