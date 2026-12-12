@@ -733,7 +733,7 @@ function ckSteps(){
 }
 function ckGo(step){ ckStep = step; renderCart(); var b = document.getElementById('cartBody'); if(b) b.scrollTop = 0; }
 
-function ckEntVal(d){ return d.entrega === 'shalom' || d.entrega === 'recojo' ? d.entrega : 'lima'; }
+function ckEntVal(d){ return d.entrega === 'shalom' ? 'shalom' : 'lima'; }
 function ckRenderDatos(body, foot){
   var d = ckData(), e = ckEntVal(d);
   var inp = function(id, wrap, label, key, extra){ return '<label class="ck-f" id="' + wrap + '"><span>' + label + '</span><input id="' + id + '" value="' + esc(d[key]||'') + '"' + (extra||'') + '></label>'; };
@@ -743,7 +743,6 @@ function ckRenderDatos(body, foot){
     '<div class="ck-f"><span>Entrega</span><div class="ck-tog ck-tog3">' +
       '<button type="button" data-e="lima" onclick="ckEnt(\'lima\')"><b>Delivery Lima</b><small>A tu casa</small></button>' +
       '<button type="button" data-e="shalom" onclick="ckEnt(\'shalom\')"><b>Shalom</b><small>Provincias</small></button>' +
-      '<button type="button" data-e="recojo" onclick="ckEnt(\'recojo\')"><b>Recojo</b><small>Coordinamos</small></button>' +
     '</div></div>' +
     '<div id="ckLima">' +
       inp('ckDis','fDis','Distrito','distrito',' autocomplete="address-level2" placeholder="Ej: Miraflores"') +
@@ -788,7 +787,6 @@ function ckDatosOk(){
   ckShot = null; ckGo('pago');
 }
 function ckEntTxt(d){
-  if(d.entrega === 'recojo') return 'Recojo (coordinar)';
   if(d.entrega === 'shalom') return 'Shalom — ' + d.ciudad + ' — Agencia: ' + d.agencia + '\nDNI: ' + d.dni;
   return 'Delivery Lima — ' + d.distrito + ', ' + d.direccion + (d.referencia ? ' (Ref: ' + d.referencia + ')' : '');
 }
