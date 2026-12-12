@@ -236,6 +236,46 @@ button{font-family:inherit;cursor:pointer}
 .cart-row span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
 .cart-row b{font-size:18px}
 .wa-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366!important;color:#fff!important}
+.wa-btn:disabled{background:rgba(255,255,255,.12)!important;color:rgba(255,255,255,.4)!important;cursor:not-allowed}
+/* ===== Checkout Yape ===== */
+.ck-steps{display:flex;gap:6px;padding:14px 24px 0;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.ck-steps span{flex:1;padding-top:8px;border-top:2px solid rgba(255,255,255,.12)}
+.ck-steps span.on{color:#fff;border-top-color:#f4a7c3}
+.ck-f{display:block;margin:14px 0 0}
+.ck-f>span{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:6px}
+.ck-f input,.ck-f textarea{width:100%;background:#151515;border:1px solid rgba(255,255,255,.14);color:#fff;font:inherit;font-size:15px;padding:12px 12px;border-radius:0;outline:none}
+.ck-f input:focus,.ck-f textarea:focus{border-color:#f4a7c3}
+.ck-f.bad input{border-color:#ff6b6b}
+.ck-tog{display:flex;gap:8px;margin-top:6px}
+.ck-tog button{flex:1;height:44px;background:none;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.7);font-size:12px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.ck-tog button.on{background:#fff;color:#000;border-color:#fff}
+.ck-pay{text-align:center;padding:18px 0 6px}
+.ck-amt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.ck-amt b{display:block;font-size:40px;letter-spacing:0;color:#fff;margin:4px 0 2px}
+.ck-qr{display:inline-block;margin:14px 0 10px;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(116,20,150,.35)}
+.ck-qr img{display:block;width:230px;height:auto}
+.ck-who{font-size:13px;color:rgba(255,255,255,.75)}
+.ck-who b{color:#fff}
+.ck-mini{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.ck-mini a,.ck-mini button{font:inherit;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:none;border:1px solid rgba(255,255,255,.22);padding:9px 12px;cursor:pointer;text-decoration:none}
+.ck-tip{font-size:12px;color:rgba(255,255,255,.5);margin-top:10px;line-height:1.5}
+.ck-box{border:1px dashed rgba(255,255,255,.25);margin-top:18px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.ck-box.ok{border-style:solid;border-color:#7be0a6}
+.ck-box img{width:44px;height:60px;object-fit:cover;display:none}
+.ck-box.ok img{display:block}
+.ck-box p{font-size:13px;color:rgba(255,255,255,.8)}
+.ck-box small{display:block;color:rgba(255,255,255,.45);font-size:11px;margin-top:2px}
+.ck-chk{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13px;color:rgba(255,255,255,.8);cursor:pointer}
+.ck-chk input{width:18px;height:18px;accent-color:#f4a7c3;flex-shrink:0;margin-top:1px}
+.ck-back{display:block;width:100%;background:none;border:none;color:rgba(255,255,255,.5);font-size:12px;margin-top:12px;cursor:pointer;text-decoration:underline}
+.ck-done{text-align:center;padding:36px 0}
+.ck-done .ic{width:64px;height:64px;border-radius:50%;background:#f4a7c3;color:#000;font-size:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.ck-done h3{font-size:20px;font-weight:800;margin-bottom:6px}
+.ck-done p{font-size:14px;color:rgba(255,255,255,.7);line-height:1.55}
+.ck-code{display:inline-block;margin-top:12px;padding:6px 12px;border:1px solid rgba(255,255,255,.2);font-weight:800;letter-spacing:.12em}
+.ck-sum{font-size:12px;color:rgba(255,255,255,.55);margin-top:8px}
+@media(max-width:767px){.ck-steps{padding-left:16px;padding-right:16px}}
+
 .wa-float{position:fixed;bottom:22px;right:18px;z-index:9000;width:52px;height:52px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,.4)}
 @media(max-width:767px){
   .cart{max-height:88svh}
@@ -512,13 +552,10 @@ function toggleMobMenu(){
 
 <!-- CARRITO -->
 <aside id="cart" class="qv cart" aria-label="Carrito">
-  <div class="cart-h"><p>Tu carrito</p><button onclick="mkCloseCart()" aria-label="Cerrar">✕</button></div>
+  <div class="cart-h"><p id="ckTitle">Tu carrito</p><button onclick="mkCloseCart()" aria-label="Cerrar">✕</button></div>
+  <div id="ckSteps" class="ck-steps"></div>
   <div id="cartBody" class="cart-b"></div>
-  <div id="cartFoot" class="cart-f">
-    <div class="cart-row"><span>Total</span><b id="cartTotal">S/ 0</b></div>
-    <button class="qv-add wa-btn" onclick="sendWhatsApp()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg> Pedir por WhatsApp</button>
-    <p class="qv-note">Te confirmamos stock y envío por WhatsApp. Pagas por Yape o Plin.</p>
-  </div>
+  <div id="cartFoot" class="cart-f"></div>
 </aside>
 <a class="wa-float" href="https://wa.me/51947297117" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg></a>
 <script>
@@ -624,6 +661,7 @@ function mkAdd(){
   if(it){ if(it.qty < max) it.qty++; }
   else c.push({ id:p.id, name:p.name, size:mkSize, price:Number(p.price)||0, image:prodImage(p), qty:1 });
   setCart(c);
+  ckStep = 'cart';
   mkClose();
   mkOpenCart();
 }
@@ -637,6 +675,11 @@ function cartQty(i,d){
 }
 function renderCart(){
   var c = getCart(), body = document.getElementById('cartBody'), foot = document.getElementById('cartFoot');
+  if(!c.length && ckStep !== 'listo') ckStep = 'cart';
+  ckSteps();
+  if(ckStep === 'datos'){ ckRenderDatos(body, foot); foot.style.display = 'block'; return; }
+  if(ckStep === 'pago'){ ckRenderPago(body, foot); foot.style.display = 'block'; return; }
+  if(ckStep === 'listo'){ ckRenderListo(body, foot); foot.style.display = 'block'; return; }
   if(!c.length){
     body.innerHTML = '<p class="cart-empty">Tu carrito está vacío.</p>';
     foot.style.display = 'none'; return;
@@ -650,10 +693,13 @@ function renderCart(){
          '</div><p class="ci-tot">' + money(i.price * i.qty) + '</p></div>';
   });
   body.innerHTML = h;
-  document.getElementById('cartTotal').textContent = money(tot);
+  foot.innerHTML = '<div class="cart-row"><span>Total</span><b id="cartTotal">' + money(tot) + '</b></div>' +
+    '<button class="qv-add" onclick="ckGo(\'datos\')">Continuar · Pagar con Yape</button>' +
+    '<p class="qv-note">Pagas con Yape y te confirmamos por WhatsApp.</p>';
   foot.style.display = 'block';
 }
 function mkOpenCart(){
+  if(ckStep === 'listo') ckStep = 'cart';
   renderCart();
   document.getElementById('cart').classList.add('open');
   document.getElementById('qvOv').classList.add('open');
@@ -664,12 +710,132 @@ function mkCloseCart(){
   document.getElementById('qvOv').classList.remove('open');
   document.body.style.overflow = '';
 }
-function sendWhatsApp(){
-  var c = getCart(); if(!c.length) return;
-  var tot = 0, lines = c.map(function(i){ tot += i.price*i.qty; return '• ' + i.name + ' — talla ' + i.size + ' x' + i.qty + ' (' + money(i.price*i.qty) + ')'; });
-  var msg = 'Hola DFORZZE, quiero hacer este pedido:\n\n' + lines.join('\n') + '\n\nTotal: ' + money(tot) + '\n\n¿Me confirman disponibilidad y envío?';
-  window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+// ── Checkout con Yape (pago primero) ──────────────────────────
+// CAMBIA AQUÍ tus datos de Yape:
+var YAPE_QR     = 'images/yape-qr.jpg';
+var YAPE_NAME   = 'Aldo Junior Razzeto Arroyo';
+var YAPE_NUMBER = '960996988';
+
+var ckStep = 'cart', ckShot = null, ckCode = '';
+function ckTotal(){ return getCart().reduce(function(s,i){ return s + i.price*i.qty; }, 0); }
+function ckData(){ try{ return JSON.parse(localStorage.getItem('dforzze_ck')||'{}'); }catch(e){ return {}; } }
+function ckSave(d){ localStorage.setItem('dforzze_ck', JSON.stringify(d)); }
+function ckFmtNum(n){ return String(n).replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3'); }
+function ckSteps(){
+  var s = {cart:1, datos:2, pago:3, listo:4}[ckStep];
+  document.getElementById('ckSteps').innerHTML = ['Carrito','Datos','Pago'].map(function(t,i){
+    return '<span class="' + (i < s ? 'on' : '') + '">' + (i+1) + ' · ' + t + '</span>'; }).join('');
+  document.getElementById('ckSteps').style.display = ckStep === 'listo' ? 'none' : 'flex';
+  document.getElementById('ckTitle').textContent = {cart:'Tu carrito', datos:'Tus datos', pago:'Pago con Yape', listo:'Pedido enviado'}[ckStep];
 }
+function ckGo(step){ ckStep = step; renderCart(); var b = document.getElementById('cartBody'); if(b) b.scrollTop = 0; }
+
+function ckRenderDatos(body, foot){
+  var d = ckData(), env = d.entrega !== 'recojo';
+  body.innerHTML =
+    '<label class="ck-f" id="fNom"><span>Nombre y apellido</span><input id="ckNom" autocomplete="name" value="' + esc(d.nombre||'') + '"></label>' +
+    '<label class="ck-f" id="fCel"><span>Celular</span><input id="ckCel" type="tel" inputmode="numeric" maxlength="11" placeholder="9XX XXX XXX" value="' + esc(d.celular||'') + '"></label>' +
+    '<div class="ck-f"><span>Entrega</span><div class="ck-tog"><button type="button" id="tEnv" class="' + (env?'on':'') + '" onclick="ckEnt(\'envio\')">Envío a domicilio</button><button type="button" id="tRec" class="' + (env?'':'on') + '" onclick="ckEnt(\'recojo\')">Recojo</button></div></div>' +
+    '<div id="ckEnvF" style="display:' + (env?'block':'none') + '">' +
+      '<label class="ck-f" id="fDis"><span>Distrito / ciudad</span><input id="ckDis" autocomplete="address-level2" value="' + esc(d.distrito||'') + '"></label>' +
+      '<label class="ck-f" id="fDir"><span>Dirección</span><input id="ckDir" autocomplete="street-address" value="' + esc(d.direccion||'') + '"></label>' +
+      '<label class="ck-f"><span>Referencia (opcional)</span><input id="ckRef" value="' + esc(d.referencia||'') + '"></label>' +
+    '</div>';
+  body.oninput = function(e){ var f = e.target.closest('.ck-f'); if(f) f.classList.remove('bad'); };
+  foot.innerHTML = '<div class="cart-row"><span>Total</span><b>' + money(ckTotal()) + '</b></div>' +
+    '<button class="qv-add" onclick="ckDatosOk()">Continuar al pago</button>' +
+    '<button class="ck-back" onclick="ckGo(\'cart\')">← Volver al carrito</button>';
+}
+function ckEnt(v){
+  var d = ckReadDatos(); d.entrega = v; ckSave(d);
+  document.getElementById('tEnv').classList.toggle('on', v !== 'recojo');
+  document.getElementById('tRec').classList.toggle('on', v === 'recojo');
+  document.getElementById('ckEnvF').style.display = v === 'recojo' ? 'none' : 'block';
+}
+function ckReadDatos(){
+  var d = ckData(), g = function(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  d.nombre = g('ckNom'); d.celular = g('ckCel').replace(/\D/g,'');
+  d.distrito = g('ckDis'); d.direccion = g('ckDir'); d.referencia = g('ckRef');
+  if(!d.entrega) d.entrega = 'envio';
+  return d;
+}
+function ckDatosOk(){
+  var d = ckReadDatos(); ckSave(d);
+  var bad = [];
+  if(d.nombre.length < 3) bad.push('fNom');
+  if(!/^9\d{8}$/.test(d.celular)) bad.push('fCel');
+  if(d.entrega !== 'recojo'){ if(d.distrito.length < 2) bad.push('fDis'); if(d.direccion.length < 4) bad.push('fDir'); }
+  ['fNom','fCel','fDis','fDir'].forEach(function(id){ var e = document.getElementById(id); if(e) e.classList.toggle('bad', bad.indexOf(id) > -1); });
+  if(bad.length){ document.getElementById(bad[0]).querySelector('input').focus(); return; }
+  ckShot = null; ckGo('pago');
+}
+
+function ckRenderPago(body, foot){
+  var t = ckTotal();
+  body.innerHTML =
+    '<div class="ck-pay">' +
+      '<p class="ck-amt">Yapea exactamente<b>' + money(t) + '</b></p>' +
+      '<div class="ck-qr"><img src="' + YAPE_QR + '" alt="QR de Yape"></div>' +
+      '<p class="ck-who">Yape: <b>' + ckFmtNum(YAPE_NUMBER) + '</b></p>' +
+      '<div class="ck-mini"><button type="button" onclick="ckCopy(this)">Copiar número</button><a href="' + YAPE_QR + '" download="yape-dforzze.jpg">Descargar QR</a></div>' +
+      '<p class="ck-tip">¿Compras desde el celular? Copia el número y yapea, o descarga el QR y en Yape elige <i>Escanear → Galería</i>.</p>' +
+    '</div>' +
+    '<label class="ck-f" id="fOp"><span>N° de operación del Yape</span><input id="ckOp" inputmode="numeric" maxlength="12" placeholder="Ej: 12345678" oninput="ckCheck()"></label>' +
+    '<label class="ck-box" id="ckBox"><img id="ckImg" alt=""><div><p id="ckBoxT">Sube la captura de tu pago</p><small>Foto o screenshot del Yape</small></div>' +
+      '<input id="ckFile" type="file" accept="image/*" hidden onchange="ckFile(this)"></label>' +
+    '<label class="ck-chk"><input type="checkbox" id="ckYa" onchange="ckCheck()"> Confirmo que ya yapeé ' + money(t) + '</label>';
+  foot.innerHTML = '<button class="qv-add wa-btn" id="ckSend" disabled onclick="ckSend()">Confirmar pedido</button>' +
+    '<p class="qv-note">Revisamos tu pago y te confirmamos por WhatsApp.</p>' +
+    '<button class="ck-back" onclick="ckGo(\'datos\')">← Volver a mis datos</button>';
+}
+function ckCopy(b){
+  var done = function(){ b.textContent = '¡Copiado!'; setTimeout(function(){ b.textContent = 'Copiar número'; }, 1600); };
+  if(navigator.clipboard) navigator.clipboard.writeText(YAPE_NUMBER).then(done, done); else done();
+}
+function ckFile(inp){
+  var f = inp.files && inp.files[0]; if(!f) return;
+  ckShot = f;
+  var r = new FileReader();
+  r.onload = function(){ document.getElementById('ckImg').src = r.result; };
+  r.readAsDataURL(f);
+  document.getElementById('ckBox').classList.add('ok');
+  document.getElementById('ckBoxT').textContent = 'Captura lista ✓';
+  ckCheck();
+}
+function ckCheck(){
+  var op = (document.getElementById('ckOp').value || '').replace(/\D/g,'');
+  var ok = op.length >= 5 && ckShot && document.getElementById('ckYa').checked;
+  document.getElementById('ckSend').disabled = !ok;
+}
+function ckMsg(){
+  var c = getCart(), d = ckData(), t = 0;
+  var lines = c.map(function(i){ t += i.price*i.qty; return '• ' + i.name + ' — Talla ' + i.size + ' x' + i.qty + ' — ' + money(i.price*i.qty); });
+  var ent = d.entrega === 'recojo' ? 'Recojo' : ('Envío — ' + d.distrito + ', ' + d.direccion + (d.referencia ? ' (Ref: ' + d.referencia + ')' : ''));
+  return '🛍️ NUEVO PEDIDO DFORZZE #' + ckCode + '\n\n' +
+    'Cliente: ' + d.nombre + '\nCelular: ' + ckFmtNum(d.celular) + '\nEntrega: ' + ent + '\n\n' +
+    lines.join('\n') + '\n\nTOTAL: ' + money(t) + '\n' +
+    'Pago: Yape ✅ — N° operación ' + d.op + '\n\n(Adjunto la captura del pago 👇)';
+}
+function ckSend(){
+  var d = ckData(); d.op = document.getElementById('ckOp').value.replace(/\D/g,''); ckSave(d);
+  ckCode = 'DF-' + Math.random().toString(36).slice(2,6).toUpperCase();
+  var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(ckMsg());
+  window.__wa = url;
+  var w = window.open(url, '_blank'); if(!w) location.href = url;
+  ckLast = { url:url, total:ckTotal(), n:getCart().reduce(function(s,i){ return s+i.qty; },0) };
+  setCart([]);
+  ckGo('listo');
+}
+var ckLast = null;
+function ckRenderListo(body, foot){
+  body.innerHTML = '<div class="ck-done"><div class="ic">✓</div><h3>¡Pedido enviado!</h3>' +
+    '<p>Último paso: en el chat de WhatsApp que se abrió, <b>adjunta la captura de tu Yape</b> y envía el mensaje.</p>' +
+    '<span class="ck-code">#' + ckCode + '</span>' +
+    (ckLast ? '<p class="ck-sum">' + ckLast.n + ' prenda(s) · ' + money(ckLast.total) + '</p>' : '') + '</div>';
+  foot.innerHTML = (ckLast ? '<a class="qv-add wa-btn" style="text-decoration:none" href="' + ckLast.url + '" target="_blank" rel="noopener">Abrir WhatsApp otra vez</a>' : '') +
+    '<button class="ck-back" onclick="ckStep=\'cart\';mkCloseCart()">Seguir viendo la tienda</button>';
+}
+
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ mkClose(); mkCloseCart(); } });
 
 // Cierra panel o carrito al tocar el fondo
