@@ -276,7 +276,10 @@ button{font-family:inherit;cursor:pointer}
 @media(max-width:767px){
   .ck-f input,.ck-f textarea,.ck-search input{font-size:16px}
   .cart.kb{top:var(--kb-top,0)!important;bottom:auto!important;height:var(--kb-h,100dvh)!important;max-height:none!important;border-radius:0!important;transform:none!important;transition:none!important}
-  .cart.kb .cart-f,.cart.kb .ck-steps{display:none!important}
+  .cart.kb{display:block!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+  .cart.kb .cart-b{overflow:visible!important;flex:none!important}
+  .cart.kb .ck-steps{display:none!important}
+  .cart.kb .cart-f{display:block!important;padding-bottom:40px}
   .cart.kb .cart-h{padding-top:12px;padding-bottom:12px}
 }
 .ck-geo{width:100%;height:44px;background:#fff;color:#000;border:none;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -1086,17 +1089,19 @@ updateBadge();
   }
   function show(){
     var el = document.activeElement; if(!el || !cart.contains(el)) return;
+    if(!typing()){ setTimeout(fit, 250); return; }  // casillas/botones: no mover el panel mientras tocas
     fit();
     [80, 300, 650].forEach(function(ms){ setTimeout(function(){
       fit();
-      var b = document.getElementById('cartBody'), r = el.getBoundingClientRect(), br = b.getBoundingClientRect();
-      if(r.top < br.top + 10 || r.bottom > br.bottom - 10) b.scrollTop += (r.top - br.top) - (br.height - r.height) / 2;
+      var box = cart.classList.contains('kb') ? cart : document.getElementById('cartBody');
+      var r = el.getBoundingClientRect(), br = box.getBoundingClientRect();
+      if(r.top < br.top + 60 || r.bottom > br.bottom - 10) box.scrollTop += (r.top - br.top) - (br.height - r.height) / 2;
     }, ms); });
   }
   if(vv){ vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
   window.addEventListener('resize', fit);
   cart.addEventListener('focusin', show);
-  cart.addEventListener('focusout', function(){ setTimeout(fit, 120); });
+  cart.addEventListener('focusout', function(){ setTimeout(fit, 250); });
 })();
 
 </script>
