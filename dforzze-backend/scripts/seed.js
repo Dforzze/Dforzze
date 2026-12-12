@@ -7,7 +7,7 @@ async function main() {
   console.log('🌱 Iniciando seed de datos...');
 
   // Crear admin
-  const adminPassword = await bcrypt.hash('dforzze2025', 10);
+  const adminPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD || require('crypto').randomBytes(12).toString('hex'), 10);
   const admin = await prisma.user.upsert({
     where: { email: 'admin@dforzze.com' },
     update: {},
