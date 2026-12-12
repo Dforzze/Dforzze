@@ -323,20 +323,38 @@ button{font-family:inherit;cursor:pointer}
 </section>
 
 <!-- VIDEO — DFORZZE x HADES -->
-<section style="position:relative;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center">
-  <video id="vid2" loop muted playsinline webkit-playsinline disableremoteplayback class="hades-video" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;pointer-events:none" poster="images/poster-hades.jpg">
-    <source data-src="video/hades.mp4" data-fallback="https://res.cloudinary.com/dbn4m7yet/video/upload/q_auto:low,w_720,vc_auto/v1779221775/Dforzze_X_hades66_fyp_viral_liqu2n.mp4" type="video/mp4">
-  </video>
-  <div style="position:absolute;inset:0;background:rgba(0,0,0,.4);pointer-events:none"></div>
-  <div style="position:absolute;inset:0;background:linear-gradient(to bottom,#000 0%,transparent 15%,transparent 80%,#000 100%)"></div>
-  <div style="position:relative;z-index:10;text-align:center;padding:0 24px">
-    <p class="fade-up" style="color:rgba(255,255,255,.35);font-size:11px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;margin-bottom:16px">Colaboración</p>
-    <h2 class="fade-up" style="font-weight:800;font-size:clamp(40px,7vw,88px);letter-spacing:-.03em;line-height:.95;transition-delay:.15s">DFORZZE<br><span style="color:rgba(255,255,255,.3)">×</span> HADES</h2>
-    <a href="https://www.instagram.com/__hadees.66/" target="_blank" class="fade-up" style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:9999px;padding:10px 18px;color:rgba(255,255,255,.6);font-size:12px;font-weight:500;letter-spacing:.04em;transition:all .3s;margin-top:24px;transition-delay:.25s" onmouseover="this.style.background='rgba(255,255,255,.15)';this.style.color='#fff'" onmouseout="this.style.background='rgba(255,255,255,.08)';this.style.color='rgba(255,255,255,.6)'">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/></svg>
-      @__hadees.66
-    </a>
-    <p class="fade-up" style="color:rgba(255,255,255,.4);font-size:14px;line-height:1.75;max-width:480px;margin-top:24px;transition-delay:.35s">Rapero puertorriqueño consolidado en la escena urbana latina. Colaboraciones con Noriel, Bryant Myers, Blessd y Maluma. Actualmente de gira por Estados Unidos. Él eligió vestir DFORZZE.</p>
+<style>
+.hd-sec{position:relative;background:#000;overflow:hidden;padding:120px 24px}
+.hd-bg{position:absolute;inset:-40px;background:url(images/poster-hades.jpg) center/cover;filter:blur(40px) brightness(.35);transform:scale(1.1)}
+.hd-wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:72px}
+.hd-frame{position:relative;flex:0 0 auto;height:min(78vh,720px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#111;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.hd-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;pointer-events:none}
+.hd-txt{flex:1;text-align:left}
+.hd-ig{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:9999px;padding:10px 18px;color:rgba(255,255,255,.75);font-size:12px;font-weight:500;letter-spacing:.04em;transition:all .3s;margin-top:24px;text-decoration:none}
+.hd-ig:hover{background:rgba(255,255,255,.15);color:#fff}
+@media(max-width:767px){
+  .hd-sec{padding:0}
+  .hd-bg{display:none}
+  .hd-wrap{display:block}
+  .hd-frame{height:auto;width:100%;border-radius:0;box-shadow:none}
+  .hd-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 55%,rgba(0,0,0,.85) 88%,#000 100%);pointer-events:none}
+  .hd-txt{position:relative;margin-top:-170px;padding:0 24px 72px;text-align:center;z-index:3}
+}
+</style>
+<section class="hd-sec">
+  <div class="hd-bg"></div>
+  <div class="hd-wrap">
+    <div class="hd-frame">
+      <video id="vid2" loop muted playsinline webkit-playsinline disableremoteplayback class="hades-video" poster="images/poster-hades.jpg">
+        <source data-src="video/hades.mp4" data-fallback="https://res.cloudinary.com/dbn4m7yet/video/upload/q_auto:low,w_720,vc_auto/v1779221775/Dforzze_X_hades66_fyp_viral_liqu2n.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="hd-txt">
+      <p class="fade-up" style="color:rgba(255,255,255,.45);font-size:11px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;margin-bottom:16px">Colaboración</p>
+      <h2 class="fade-up" style="font-weight:800;font-size:clamp(40px,7vw,88px);letter-spacing:-.03em;line-height:.95;transition-delay:.15s">DFORZZE<br><span style="color:rgba(255,255,255,.3)">×</span> HADES</h2>
+      <a href="https://www.instagram.com/hades66/" target="_blank" rel="noopener" class="hd-ig fade-up" style="transition-delay:.25s"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/></svg> @hades66</a>
+      <p class="fade-up" style="color:rgba(255,255,255,.55);font-size:14px;line-height:1.75;max-width:480px;margin-top:24px;transition-delay:.35s">Rapero puertorriqueño consolidado en la escena urbana latina. Colaboraciones con Noriel, Bryant Myers, Blessd y Maluma. Actualmente de gira por Estados Unidos. Él eligió vestir DFORZZE.</p>
+    </div>
   </div>
 </section>
 
@@ -433,6 +451,11 @@ if (document.readyState === 'loading') {
 }
 // Reintentar si el celular no lo dejó arrancar a la primera
 function retryVid1(){ var v = document.getElementById('vid1'); if (v && v.paused) startVid1(); }
+function retryVid2(){
+  var v = document.getElementById('vid2'); if (!v || !v.paused || !_vid2Started) return;
+  var r = v.getBoundingClientRect(); if (r.bottom > 0 && r.top < window.innerHeight) playBgVideo(v);
+}
+['touchstart','touchend','click','scroll'].forEach(function(ev){ document.addEventListener(ev, retryVid2, { passive: true }); });
 ['touchstart','touchend','click','scroll'].forEach(function(ev){ document.addEventListener(ev, retryVid1, { passive: true }); });
 window.addEventListener('pageshow', retryVid1);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) retryVid1(); });
@@ -444,10 +467,11 @@ var vid2el = document.getElementById('vid2');
 if (vid2el) {
   var vid2obs = new IntersectionObserver(function(entries) {
     entries.forEach(function(e) {
-      if (e.isIntersecting && !_vid2Started) {
+      if (e.isIntersecting) {
         _vid2Started = true;
-        playBgVideo(vid2el);
-        vid2obs.disconnect();
+        playBgVideo(vid2el);   // reintenta cada vez que vuelve a verse
+      } else if (_vid2Started && !vid2el.paused) {
+        vid2el.pause();        // ahorra batería cuando no se ve
       }
     });
   }, { threshold: 0.05 });
