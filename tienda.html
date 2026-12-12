@@ -251,6 +251,18 @@ button{font-family:inherit;cursor:pointer}
 .ck-tog button.on{background:#fff;color:#000;border-color:#fff}
 .ck-tog3 button{height:auto;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;letter-spacing:.02em}
 .ck-tog3 button b{font-size:12px}
+.ck-mapbtns{display:flex;gap:8px;margin-bottom:8px}
+.ck-mapbtns button{flex:1;height:40px;background:#151515;border:1px solid rgba(255,255,255,.18);color:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.ck-map{height:240px;background:#1a1a1a;border:1px solid rgba(255,255,255,.14)}
+.ck-f.bad .ck-map{border-color:#ff6b6b}
+.ck-pin span{display:block;width:26px;height:26px;margin:2px;background:#f4a7c3;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.ck-ship{margin-bottom:14px}
+.ck-sr{display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.6);padding:3px 0}
+.ck-sr b{color:#fff;font-weight:600}
+.ck-sr.warn b{color:#ff8a8a}
+.ck-sr.tot{margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.ck-sr.tot span{font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.ck-sr.tot b{font-size:18px}
 .ck-tog3 button small{font-size:10px;font-weight:500;opacity:.6}
 .ck-pay{text-align:center;padding:18px 0 6px}
 .ck-amt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
@@ -733,7 +745,95 @@ function ckSteps(){
 }
 function ckGo(step){ ckStep = step; renderCart(); var b = document.getElementById('cartBody'); if(b) b.scrollTop = 0; }
 
+// ── Envío ────────────────────────────────────────────────────
+// CAMBIA AQUÍ los precios de envío:
+var ORIGEN = [-12.0705, -77.1155];          // La Perla, Callao (de donde sale el pedido)
+var LIMA_TARIFAS = [                        // [hasta km en línea recta, precio S/]
+  [5, 12], [10, 15], [15, 18], [22, 22], [40, 25]
+];
+var SHALOM_PRECIO = 12;
+
+function ckKm(a, b){
+  var R = 6371, r = Math.PI/180, dLa = (b[0]-a[0])*r, dLo = (b[1]-a[1])*r;
+  var x = Math.sin(dLa/2)*Math.sin(dLa/2) + Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function ckLimaPrecio(lat, lng){
+  var km = ckKm(ORIGEN, [lat, lng]);
+  for(var i = 0; i < LIMA_TARIFAS.length; i++) if(km <= LIMA_TARIFAS[i][0]) return LIMA_TARIFAS[i][1];
+  return null; // fuera de cobertura
+}
+function ckShip(d){
+  d = d || ckData();
+  if(d.entrega === 'shalom') return SHALOM_PRECIO;
+  if(d.lat && d.lng) return ckLimaPrecio(d.lat, d.lng);
+  return null;
+}
+function ckGrand(){ return ckTotal() + (ckShip() || 0); }
 function ckEntVal(d){ return d.entrega === 'shalom' ? 'shalom' : 'lima'; }
+
+// Carga el mapa solo cuando hace falta
+var ckLfLoading = null;
+function ckLoadLeaflet(){
+  if(window.L) return Promise.resolve();
+  if(ckLfLoading) return ckLfLoading;
+  ckLfLoading = new Promise(function(ok, fail){
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css'; document.head.appendChild(css);
+    var s = document.createElement('script'); s.src = 'vendor/leaflet/leaflet.js'; s.onload = ok; s.onerror = fail; document.head.appendChild(s);
+  });
+  return ckLfLoading;
+}
+var ckMap = null, ckPin = null;
+function ckInitMap(){
+  var box = document.getElementById('ckMap'); if(!box) return;
+  ckLoadLeaflet().then(function(){
+    if(!document.getElementById('ckMap')) return;
+    var d = ckData(), start = (d.lat && d.lng) ? [d.lat, d.lng] : [-12.0864, -77.0428];
+    ckMap = L.map('ckMap', { zoomControl:true, attributionControl:true }).setView(start, d.lat ? 16 : 11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(ckMap);
+    var icon = L.divIcon({ className:'ck-pin', html:'<span></span>', iconSize:[30,42], iconAnchor:[15,40] });
+    ckPin = L.marker(start, { draggable:true, icon:icon });
+    if(d.lat) ckPin.addTo(ckMap);
+    ckPin.on('dragend', function(){ var p = ckPin.getLatLng(); ckSetPin(p.lat, p.lng, false); });
+    ckMap.on('click', function(e){ ckSetPin(e.latlng.lat, e.latlng.lng, false); });
+    setTimeout(function(){ ckMap.invalidateSize(); }, 50);
+  }).catch(function(){ box.innerHTML = '<p class="ck-tip" style="padding:20px">No se pudo cargar el mapa. Escribe bien tu dirección y te confirmamos el delivery por WhatsApp.</p>'; });
+}
+function ckSetPin(lat, lng, center){
+  var d = ckReadDatos(); d.lat = +lat.toFixed(6); d.lng = +lng.toFixed(6); ckSave(d);
+  if(ckPin && ckMap){ ckPin.setLatLng([lat, lng]); if(!ckMap.hasLayer(ckPin)) ckPin.addTo(ckMap); if(center) ckMap.setView([lat, lng], 16); }
+  var f = document.getElementById('fMap'); if(f) f.classList.remove('bad');
+  ckShipUI();
+}
+function ckGeo(btn){
+  if(!navigator.geolocation){ btn.textContent = 'Tu navegador no lo permite'; return; }
+  btn.textContent = 'Buscando…';
+  navigator.geolocation.getCurrentPosition(function(p){
+    btn.textContent = '📍 Usar mi ubicación'; ckSetPin(p.coords.latitude, p.coords.longitude, true);
+  }, function(){ btn.textContent = 'Sin permiso · mueve el pin'; }, { enableHighAccuracy:true, timeout:12000 });
+}
+function ckBuscar(btn){
+  var q = ((document.getElementById('ckDir')||{}).value || '') + ', ' + ((document.getElementById('ckDis')||{}).value || '') + ', Lima, Perú';
+  btn.textContent = 'Buscando…';
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pe&viewbox=-77.25,-11.70,-76.70,-12.45&bounded=1&q=' + encodeURIComponent(q))
+    .then(function(r){ return r.json(); })
+    .then(function(a){ btn.textContent = '🔎 Buscar mi dirección';
+      if(a && a[0]) ckSetPin(+a[0].lat, +a[0].lon, true); else btn.textContent = 'No encontrada · mueve el pin'; })
+    .catch(function(){ btn.textContent = 'No encontrada · mueve el pin'; });
+}
+function ckShipUI(){
+  var d = ckData(), el = document.getElementById('ckShipInfo'); if(!el) return;
+  var s = ckShip(d), p = ckTotal();
+  var row = function(a, b, cls){ return '<div class="ck-sr' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><b>' + b + '</b></div>'; };
+  var h = row('Productos', money(p));
+  if(d.entrega === 'shalom') h += row('Envío Shalom', money(s));
+  else if(!(d.lat && d.lng)) h += row('Delivery', 'Marca tu ubicación');
+  else if(s === null) h += row('Delivery', 'Fuera de cobertura', 'warn');
+  else h += row('Delivery (' + ckKm(ORIGEN, [d.lat, d.lng]).toFixed(1) + ' km)', money(s));
+  h += row('Total', (s === null && d.entrega !== 'shalom') ? money(p) + ' + envío' : money(p + (s||0)), 'tot');
+  el.innerHTML = h;
+}
+
 function ckRenderDatos(body, foot){
   var d = ckData(), e = ckEntVal(d);
   var inp = function(id, wrap, label, key, extra){ return '<label class="ck-f" id="' + wrap + '"><span>' + label + '</span><input id="' + id + '" value="' + esc(d[key]||'') + '"' + (extra||'') + '></label>'; };
@@ -741,22 +841,24 @@ function ckRenderDatos(body, foot){
     inp('ckNom','fNom','Nombre y apellido','nombre',' autocomplete="name"') +
     inp('ckCel','fCel','Celular','celular',' type="tel" inputmode="numeric" maxlength="11" placeholder="9XX XXX XXX"') +
     '<div class="ck-f"><span>Entrega</span><div class="ck-tog ck-tog3">' +
-      '<button type="button" data-e="lima" onclick="ckEnt(\'lima\')"><b>Delivery Lima</b><small>A tu casa</small></button>' +
-      '<button type="button" data-e="shalom" onclick="ckEnt(\'shalom\')"><b>Shalom</b><small>Provincias</small></button>' +
+      '<button type="button" data-e="lima" onclick="ckEnt(\'lima\')"><b>Delivery Lima</b><small>Desde S/ ' + LIMA_TARIFAS[0][1] + '</small></button>' +
+      '<button type="button" data-e="shalom" onclick="ckEnt(\'shalom\')"><b>Shalom</b><small>Provincias · S/ ' + SHALOM_PRECIO + '</small></button>' +
     '</div></div>' +
     '<div id="ckLima">' +
-      inp('ckDis','fDis','Distrito','distrito',' autocomplete="address-level2" placeholder="Ej: Miraflores"') +
+      inp('ckDis','fDis','Distrito','distrito',' autocomplete="address-level2" placeholder="Ej: San Miguel"') +
       inp('ckDir','fDir','Dirección','direccion',' autocomplete="street-address" placeholder="Calle, número, dpto."') +
       inp('ckRef','fRef','Referencia (opcional)','referencia','') +
+      '<div class="ck-f" id="fMap"><span>Marca tu casa en el mapa</span>' +
+        '<div class="ck-mapbtns"><button type="button" onclick="ckGeo(this)">📍 Usar mi ubicación</button><button type="button" onclick="ckBuscar(this)">🔎 Buscar mi dirección</button></div>' +
+        '<div id="ckMap" class="ck-map"></div><p class="ck-tip">Toca el mapa o arrastra el pin hasta tu casa.</p></div>' +
     '</div>' +
     '<div id="ckShalom">' +
       inp('ckDni','fDni','DNI (para recoger en Shalom)','dni',' inputmode="numeric" maxlength="8" placeholder="8 dígitos"') +
       inp('ckCiu','fCiu','Departamento / ciudad','ciudad',' placeholder="Ej: Arequipa"') +
       inp('ckAge','fAge','Agencia Shalom','agencia',' placeholder="Nombre o dirección de la agencia"') +
-      '<p class="ck-tip" style="margin-top:8px">El envío por Shalom se paga al recoger en la agencia.</p>' +
     '</div>';
   body.oninput = function(ev){ var f = ev.target.closest('.ck-f'); if(f) f.classList.remove('bad'); };
-  foot.innerHTML = '<div class="cart-row"><span>Total</span><b>' + money(ckTotal()) + '</b></div>' +
+  foot.innerHTML = '<div id="ckShipInfo" class="ck-ship"></div>' +
     '<button class="qv-add" onclick="ckDatosOk()">Continuar al pago</button>' +
     '<button class="ck-back" onclick="ckGo(\'cart\')">← Volver al carrito</button>';
   ckShowEnt(e);
@@ -765,10 +867,13 @@ function ckShowEnt(e){
   [].forEach.call(document.querySelectorAll('.ck-tog3 button'), function(b){ b.classList.toggle('on', b.getAttribute('data-e') === e); });
   document.getElementById('ckLima').style.display = e === 'lima' ? 'block' : 'none';
   document.getElementById('ckShalom').style.display = e === 'shalom' ? 'block' : 'none';
+  if(e === 'lima'){ if(!ckMap || !document.getElementById('ckMap').classList.contains('leaflet-container')){ ckMap = null; ckInitMap(); } else setTimeout(function(){ ckMap.invalidateSize(); }, 50); }
+  ckShipUI();
 }
 function ckEnt(v){ var d = ckReadDatos(); d.entrega = v; ckSave(d); ckShowEnt(v); }
 function ckReadDatos(){
   var d = ckData(), g = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  if(!document.getElementById('ckNom')) return d;
   d.nombre = g('ckNom'); d.celular = g('ckCel').replace(/\D/g,'');
   d.distrito = g('ckDis'); d.direccion = g('ckDir'); d.referencia = g('ckRef');
   d.dni = g('ckDni').replace(/\D/g,''); d.ciudad = g('ckCiu'); d.agencia = g('ckAge');
@@ -780,19 +885,29 @@ function ckDatosOk(){
   var bad = [];
   if(d.nombre.length < 3) bad.push('fNom');
   if(!/^9\d{8}$/.test(d.celular)) bad.push('fCel');
-  if(d.entrega === 'lima'){ if(d.distrito.length < 3) bad.push('fDis'); if(d.direccion.length < 4) bad.push('fDir'); }
+  if(d.entrega === 'lima'){
+    if(d.distrito.length < 3) bad.push('fDis'); if(d.direccion.length < 4) bad.push('fDir');
+    if(!(d.lat && d.lng) || ckShip(d) === null) bad.push('fMap');
+  }
   if(d.entrega === 'shalom'){ if(!/^\d{8}$/.test(d.dni)) bad.push('fDni'); if(d.ciudad.length < 3) bad.push('fCiu'); if(d.agencia.length < 3) bad.push('fAge'); }
-  ['fNom','fCel','fDis','fDir','fDni','fCiu','fAge'].forEach(function(id){ var el = document.getElementById(id); if(el) el.classList.toggle('bad', bad.indexOf(id) > -1); });
-  if(bad.length){ document.getElementById(bad[0]).querySelector('input').focus(); return; }
+  ['fNom','fCel','fDis','fDir','fMap','fDni','fCiu','fAge'].forEach(function(id){ var el = document.getElementById(id); if(el) el.classList.toggle('bad', bad.indexOf(id) > -1); });
+  if(bad.length){
+    var first = document.getElementById(bad[0]);
+    first.scrollIntoView({ block:'center', behavior:'smooth' });
+    var i = first.querySelector('input'); if(i) i.focus({ preventScroll:true });
+    if(bad[0] === 'fMap' && d.lat && ckShip(d) === null) ckShipUI();
+    return;
+  }
   ckShot = null; ckGo('pago');
 }
 function ckEntTxt(d){
   if(d.entrega === 'shalom') return 'Shalom — ' + d.ciudad + ' — Agencia: ' + d.agencia + '\nDNI: ' + d.dni;
-  return 'Delivery Lima — ' + d.distrito + ', ' + d.direccion + (d.referencia ? ' (Ref: ' + d.referencia + ')' : '');
+  return 'Delivery Lima — ' + d.distrito + ', ' + d.direccion + (d.referencia ? ' (Ref: ' + d.referencia + ')' : '') +
+    (d.lat ? '\n📍 Ubicación: https://maps.google.com/?q=' + d.lat + ',' + d.lng : '');
 }
 
 function ckRenderPago(body, foot){
-  var t = ckTotal();
+  var t = ckGrand();
   body.innerHTML =
     '<div class="ck-pay">' +
       '<p class="ck-amt">Yapea exactamente<b>' + money(t) + '</b></p>' +
@@ -834,7 +949,8 @@ function ckMsg(){
   var ent = ckEntTxt(d);
   return '🛍️ NUEVO PEDIDO DFORZZE #' + ckCode + '\n\n' +
     'Cliente: ' + d.nombre + '\nCelular: ' + ckFmtNum(d.celular) + '\nEntrega: ' + ent + '\n\n' +
-    lines.join('\n') + '\n\nTOTAL: ' + money(t) + '\n' +
+    lines.join('\n') + '\n\nProductos: ' + money(t) + '\n' + (d.entrega === 'shalom' ? 'Envío Shalom: ' : 'Delivery: ') + money(ckShip(d)||0) +
+    '\nTOTAL: ' + money(t + (ckShip(d)||0)) + '\n' +
     'Pago: Yape ✅ — N° operación ' + d.op + '\n\n(Adjunto la captura del pago 👇)';
 }
 function ckSend(){
@@ -843,7 +959,7 @@ function ckSend(){
   var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(ckMsg());
   window.__wa = url;
   var w = window.open(url, '_blank'); if(!w) location.href = url;
-  ckLast = { url:url, total:ckTotal(), n:getCart().reduce(function(s,i){ return s+i.qty; },0) };
+  ckLast = { url:url, total:ckGrand(), n:getCart().reduce(function(s,i){ return s+i.qty; },0) };
   setCart([]);
   ckGo('listo');
 }
