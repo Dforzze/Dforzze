@@ -249,6 +249,9 @@ button{font-family:inherit;cursor:pointer}
 .ck-tog{display:flex;gap:8px;margin-top:6px}
 .ck-tog button{flex:1;height:44px;background:none;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.7);font-size:12px;font-weight:700;letter-spacing:.06em;cursor:pointer}
 .ck-tog button.on{background:#fff;color:#000;border-color:#fff}
+.ck-tog3 button{height:auto;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;letter-spacing:.02em}
+.ck-tog3 button b{font-size:12px}
+.ck-tog3 button small{font-size:10px;font-weight:500;opacity:.6}
 .ck-pay{text-align:center;padding:18px 0 6px}
 .ck-amt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .ck-amt b{display:block;font-size:40px;letter-spacing:0;color:#fff;margin:4px 0 2px}
@@ -730,33 +733,47 @@ function ckSteps(){
 }
 function ckGo(step){ ckStep = step; renderCart(); var b = document.getElementById('cartBody'); if(b) b.scrollTop = 0; }
 
+function ckEntVal(d){ return d.entrega === 'shalom' || d.entrega === 'recojo' ? d.entrega : 'lima'; }
 function ckRenderDatos(body, foot){
-  var d = ckData(), env = d.entrega !== 'recojo';
+  var d = ckData(), e = ckEntVal(d);
+  var inp = function(id, wrap, label, key, extra){ return '<label class="ck-f" id="' + wrap + '"><span>' + label + '</span><input id="' + id + '" value="' + esc(d[key]||'') + '"' + (extra||'') + '></label>'; };
   body.innerHTML =
-    '<label class="ck-f" id="fNom"><span>Nombre y apellido</span><input id="ckNom" autocomplete="name" value="' + esc(d.nombre||'') + '"></label>' +
-    '<label class="ck-f" id="fCel"><span>Celular</span><input id="ckCel" type="tel" inputmode="numeric" maxlength="11" placeholder="9XX XXX XXX" value="' + esc(d.celular||'') + '"></label>' +
-    '<div class="ck-f"><span>Entrega</span><div class="ck-tog"><button type="button" id="tEnv" class="' + (env?'on':'') + '" onclick="ckEnt(\'envio\')">Envío a domicilio</button><button type="button" id="tRec" class="' + (env?'':'on') + '" onclick="ckEnt(\'recojo\')">Recojo</button></div></div>' +
-    '<div id="ckEnvF" style="display:' + (env?'block':'none') + '">' +
-      '<label class="ck-f" id="fDis"><span>Distrito / ciudad</span><input id="ckDis" autocomplete="address-level2" value="' + esc(d.distrito||'') + '"></label>' +
-      '<label class="ck-f" id="fDir"><span>Dirección</span><input id="ckDir" autocomplete="street-address" value="' + esc(d.direccion||'') + '"></label>' +
-      '<label class="ck-f"><span>Referencia (opcional)</span><input id="ckRef" value="' + esc(d.referencia||'') + '"></label>' +
+    inp('ckNom','fNom','Nombre y apellido','nombre',' autocomplete="name"') +
+    inp('ckCel','fCel','Celular','celular',' type="tel" inputmode="numeric" maxlength="11" placeholder="9XX XXX XXX"') +
+    '<div class="ck-f"><span>Entrega</span><div class="ck-tog ck-tog3">' +
+      '<button type="button" data-e="lima" onclick="ckEnt(\'lima\')"><b>Delivery Lima</b><small>A tu casa</small></button>' +
+      '<button type="button" data-e="shalom" onclick="ckEnt(\'shalom\')"><b>Shalom</b><small>Provincias</small></button>' +
+      '<button type="button" data-e="recojo" onclick="ckEnt(\'recojo\')"><b>Recojo</b><small>Coordinamos</small></button>' +
+    '</div></div>' +
+    '<div id="ckLima">' +
+      inp('ckDis','fDis','Distrito','distrito',' autocomplete="address-level2" placeholder="Ej: Miraflores"') +
+      inp('ckDir','fDir','Dirección','direccion',' autocomplete="street-address" placeholder="Calle, número, dpto."') +
+      inp('ckRef','fRef','Referencia (opcional)','referencia','') +
+    '</div>' +
+    '<div id="ckShalom">' +
+      inp('ckDni','fDni','DNI (para recoger en Shalom)','dni',' inputmode="numeric" maxlength="8" placeholder="8 dígitos"') +
+      inp('ckCiu','fCiu','Departamento / ciudad','ciudad',' placeholder="Ej: Arequipa"') +
+      inp('ckAge','fAge','Agencia Shalom','agencia',' placeholder="Nombre o dirección de la agencia"') +
+      '<p class="ck-tip" style="margin-top:8px">El envío por Shalom se paga al recoger en la agencia.</p>' +
     '</div>';
-  body.oninput = function(e){ var f = e.target.closest('.ck-f'); if(f) f.classList.remove('bad'); };
+  body.oninput = function(ev){ var f = ev.target.closest('.ck-f'); if(f) f.classList.remove('bad'); };
   foot.innerHTML = '<div class="cart-row"><span>Total</span><b>' + money(ckTotal()) + '</b></div>' +
     '<button class="qv-add" onclick="ckDatosOk()">Continuar al pago</button>' +
     '<button class="ck-back" onclick="ckGo(\'cart\')">← Volver al carrito</button>';
+  ckShowEnt(e);
 }
-function ckEnt(v){
-  var d = ckReadDatos(); d.entrega = v; ckSave(d);
-  document.getElementById('tEnv').classList.toggle('on', v !== 'recojo');
-  document.getElementById('tRec').classList.toggle('on', v === 'recojo');
-  document.getElementById('ckEnvF').style.display = v === 'recojo' ? 'none' : 'block';
+function ckShowEnt(e){
+  [].forEach.call(document.querySelectorAll('.ck-tog3 button'), function(b){ b.classList.toggle('on', b.getAttribute('data-e') === e); });
+  document.getElementById('ckLima').style.display = e === 'lima' ? 'block' : 'none';
+  document.getElementById('ckShalom').style.display = e === 'shalom' ? 'block' : 'none';
 }
+function ckEnt(v){ var d = ckReadDatos(); d.entrega = v; ckSave(d); ckShowEnt(v); }
 function ckReadDatos(){
-  var d = ckData(), g = function(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  var d = ckData(), g = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; };
   d.nombre = g('ckNom'); d.celular = g('ckCel').replace(/\D/g,'');
   d.distrito = g('ckDis'); d.direccion = g('ckDir'); d.referencia = g('ckRef');
-  if(!d.entrega) d.entrega = 'envio';
+  d.dni = g('ckDni').replace(/\D/g,''); d.ciudad = g('ckCiu'); d.agencia = g('ckAge');
+  d.entrega = ckEntVal(d);
   return d;
 }
 function ckDatosOk(){
@@ -764,10 +781,16 @@ function ckDatosOk(){
   var bad = [];
   if(d.nombre.length < 3) bad.push('fNom');
   if(!/^9\d{8}$/.test(d.celular)) bad.push('fCel');
-  if(d.entrega !== 'recojo'){ if(d.distrito.length < 2) bad.push('fDis'); if(d.direccion.length < 4) bad.push('fDir'); }
-  ['fNom','fCel','fDis','fDir'].forEach(function(id){ var e = document.getElementById(id); if(e) e.classList.toggle('bad', bad.indexOf(id) > -1); });
+  if(d.entrega === 'lima'){ if(d.distrito.length < 3) bad.push('fDis'); if(d.direccion.length < 4) bad.push('fDir'); }
+  if(d.entrega === 'shalom'){ if(!/^\d{8}$/.test(d.dni)) bad.push('fDni'); if(d.ciudad.length < 3) bad.push('fCiu'); if(d.agencia.length < 3) bad.push('fAge'); }
+  ['fNom','fCel','fDis','fDir','fDni','fCiu','fAge'].forEach(function(id){ var el = document.getElementById(id); if(el) el.classList.toggle('bad', bad.indexOf(id) > -1); });
   if(bad.length){ document.getElementById(bad[0]).querySelector('input').focus(); return; }
   ckShot = null; ckGo('pago');
+}
+function ckEntTxt(d){
+  if(d.entrega === 'recojo') return 'Recojo (coordinar)';
+  if(d.entrega === 'shalom') return 'Shalom — ' + d.ciudad + ' — Agencia: ' + d.agencia + '\nDNI: ' + d.dni;
+  return 'Delivery Lima — ' + d.distrito + ', ' + d.direccion + (d.referencia ? ' (Ref: ' + d.referencia + ')' : '');
 }
 
 function ckRenderPago(body, foot){
@@ -810,7 +833,7 @@ function ckCheck(){
 function ckMsg(){
   var c = getCart(), d = ckData(), t = 0;
   var lines = c.map(function(i){ t += i.price*i.qty; return '• ' + i.name + ' — Talla ' + i.size + ' x' + i.qty + ' — ' + money(i.price*i.qty); });
-  var ent = d.entrega === 'recojo' ? 'Recojo' : ('Envío — ' + d.distrito + ', ' + d.direccion + (d.referencia ? ' (Ref: ' + d.referencia + ')' : ''));
+  var ent = ckEntTxt(d);
   return '🛍️ NUEVO PEDIDO DFORZZE #' + ckCode + '\n\n' +
     'Cliente: ' + d.nombre + '\nCelular: ' + ckFmtNum(d.celular) + '\nEntrega: ' + ent + '\n\n' +
     lines.join('\n') + '\n\nTOTAL: ' + money(t) + '\n' +
