@@ -411,7 +411,9 @@ function playBgVideo(vid) {
       var fb = source.getAttribute('data-fallback');
       if (fb && source.src.indexOf(fb) < 0) { source.src = fb; vid.load(); vid.play().catch(function(){}); }
     });
-    vid.addEventListener('canplay', function(){ if (vid.paused) vid.play().catch(function(){}); });
+    ['loadedmetadata','loadeddata','canplay'].forEach(function(ev){
+      vid.addEventListener(ev, function(){ if (vid.paused) vid.play().catch(function(){}); });
+    });
     source.src = source.getAttribute('data-src');
     vid.load();
   }
@@ -429,8 +431,12 @@ if (document.readyState === 'loading') {
 } else {
   startVid1();
 }
-// Segundo intento en touchstart (iOS Safari a veces lo necesita)
-document.addEventListener('touchstart', startVid1, { once: true });
+// Reintentar si el celular no lo dejó arrancar a la primera
+function retryVid1(){ var v = document.getElementById('vid1'); if (v && v.paused) startVid1(); }
+['touchstart','touchend','click','scroll'].forEach(function(ev){ document.addEventListener(ev, retryVid1, { passive: true }); });
+window.addEventListener('pageshow', retryVid1);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) retryVid1(); });
+[400, 1200, 2500, 5000].forEach(function(ms){ setTimeout(retryVid1, ms); });
 
 // Hades (vid2) — arrancar cuando llega al viewport
 var _vid2Started = false;
