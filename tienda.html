@@ -863,11 +863,21 @@ function ckReverse(lat, lng){
     .catch(function(){ if(n === ckRevN) ckPinLabel('Escribe tu dirección arriba'); });
 }
 function ckGeo(btn){
-  if(!navigator.geolocation){ btn.textContent = 'Tu navegador no lo permite'; return; }
-  btn.textContent = 'Buscando…';
-  navigator.geolocation.getCurrentPosition(function(p){
-    btn.textContent = '📍 Usar mi ubicación'; ckSetPin(p.coords.latitude, p.coords.longitude, true);
-  }, function(){ btn.textContent = 'Sin permiso · mueve el pin'; }, { enableHighAccuracy:true, timeout:12000 });
+  var reset = function(){ btn.textContent = '📍 Usar mi ubicación'; btn.disabled = false; };
+  if(!navigator.geolocation || !window.isSecureContext){ ckPinLabelMsg('Tu navegador no permite usar la ubicación. Busca tu dirección o mueve el pin.'); return; }
+  btn.textContent = 'Buscando tu ubicación…'; btn.disabled = true;
+  var ok = function(p){ reset(); ckSetPin(p.coords.latitude, p.coords.longitude, true); };
+  var fail = function(e){
+    reset();
+    if(e && e.code === 1) ckPinLabelMsg('El navegador no tiene permiso de ubicación. Actívalo en Ajustes del celular → Ubicación (para Chrome o Safari), recarga la página, o busca tu dirección / mueve el pin.');
+    else ckPinLabelMsg('No pudimos encontrar tu ubicación. Revisa que el GPS esté prendido, o busca tu dirección / mueve el pin.');
+  };
+  // 1° intento: GPS preciso. Si se demora o falla, 2° intento: ubicación aproximada.
+  navigator.geolocation.getCurrentPosition(ok, function(e){
+    if(e && e.code === 1) return fail(e);
+    btn.textContent = 'Un momento…';
+    navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy:false, timeout:20000, maximumAge:120000 });
+  }, { enableHighAccuracy:true, timeout:10000, maximumAge:30000 });
 }
 function ckBuscar(btn){
   var q = (document.getElementById('ckBusca')||{}).value || '';
