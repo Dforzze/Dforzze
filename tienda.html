@@ -755,7 +755,7 @@ function renderProducts(list){
     if(p.badge) badge = '<span class="pc-badge">' + esc(p.badge) + '</span>';
     h += '<div class="pc-w' + (p.set?' is-set':'') + '" data-tipo="' + esc(p.tipo) + '"><button class="pc' + (st===0?' is-out':'') + '" onclick="mkOpen(' + k + ')">' +
            '<span class="pc-img"><img src="' + esc(prodImage(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' + badge + '</span>' +
-           '<span class="pc-meta"><span class="pc-name">' + esc(p.name).replace(/^DFORZZE /, '<span class="nm-b">DFORZZE </span>') + '</span><span class="pc-price">' + money(p.price) + '</span>' + (p.set ? (suelto(p) > p.price ? '<span class="pc-inc"><b>Ahorras ' + money(suelto(p) - p.price) + '</b><br>Polo y short por separado: ' + money(suelto(p)) + '</span>' : '') + '<span class="pc-buy">Comprar</span>' : '') + '</span>' +
+           '<span class="pc-meta"><span class="pc-name">' + esc(p.name).replace(/^DFORZZE /, '<span class="nm-b">DFORZZE </span>') + '</span><span class="pc-price">' + money(p.price) + '</span>' + (p.set ? (suelto(p) > p.price ? '<span class="pc-inc"><b>Ahorras ' + money(suelto(p) - p.price) + '</b></span>' : '') + '<span class="pc-buy">Comprar</span>' : '') + '</span>' +
          '</button></div>';
   });
   grid.innerHTML = h;
@@ -815,7 +815,7 @@ function mkOpen(k){
   document.getElementById('qvImg').alt = p.name;
   document.getElementById('qvName').textContent = p.name;
   document.getElementById('qvPrice').textContent = money(p.price);
-  document.getElementById('qvDesc').textContent = (p.desc || '') + (p.set && suelto(p) > p.price ? ' Por separado cuestan ' + money(suelto(p)) + ': ahorras ' + money(suelto(p) - p.price) + '.' : '');
+  document.getElementById('qvDesc').textContent = (p.desc || '') + (p.set && suelto(p) > p.price ? ' Ahorras ' + money(suelto(p) - p.price).replace(' ', '\u00a0') + '.' : '');
   var h = '';
   (p.sizes||[]).forEach(function(s){
     var out = !(Number(s.stock) > 0);
