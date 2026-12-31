@@ -207,6 +207,8 @@ button{font-family:inherit;cursor:pointer}
 .qv-body{padding:24px 28px 32px}
 .qv-name{font-size:18px;font-weight:700;letter-spacing:-.01em}
 .qv-price{font-size:15px;color:rgba(255,255,255,.65);margin:6px 0 22px}
+.qv-desc{font-size:13px;line-height:1.5;color:rgba(255,255,255,.65);margin:-12px 0 22px}
+.qv-desc:empty{display:none}
 .qv-lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:10px}
 .qv-sizes{display:flex;gap:8px;margin-bottom:22px}
 .qv-sizes button{min-width:52px;height:44px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
@@ -438,6 +440,7 @@ footer{position:relative;overflow:hidden}
   .col-grid{grid-template-columns:1fr 1fr!important;gap:8px!important;row-gap:24px!important;padding:0 10px!important;max-width:none!important}
   .col-head{padding:0 10px!important}
   .pc-name,.pc-price{font-size:13px!important}
+  .pc.is-set{order:-1}
 }
 </style></head>
 <body>
@@ -585,6 +588,7 @@ function toggleMobMenu(){
   <div class="qv-body">
     <p id="qvName" class="qv-name"></p>
     <p id="qvPrice" class="qv-price"></p>
+    <p id="qvDesc" class="qv-desc"></p>
     <p class="qv-lbl">Talla</p>
     <div id="qvSizes" class="qv-sizes"></div>
     <button id="qvAdd" class="qv-add" onclick="mkAdd()">Elige una talla</button>
@@ -607,15 +611,18 @@ function toggleMobMenu(){
 // ============================================================
 var WA_NUMBER = '51947297117';   // número que recibe los pedidos
 var CART_KEY  = 'dforzze_cart_wa';
-var MAX_PRODUCTS = 4;            // la tienda muestra como máximo 4 prendas
+var MAX_PRODUCTS = 6;            // la tienda muestra como máximo 6 productos
 
-// ── TUS 4 PRENDAS ── (para cambiar nombre, precio, foto o tallas, edita aquí)
+// ── TUS PRODUCTOS ── (para cambiar nombre, precio, foto o tallas, edita aquí)
 var A = 99; // siempre disponible: el stock lo confirmas tú por WhatsApp
+// Cada fila en computadora es un look: conjunto, polo y short. En celular los conjuntos (set:true) salen primero.
 var PRODUCTS = [
+  { id:'conjunto-negro', name:'DFORZZE CONJUNTO NEGRO', desc:'Incluye polo y short, los dos en la misma talla.', set:true, price:130, image:'images/conjunto-negro.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
+  { id:'tee-sakura-02', name:'DFORZZE TEE SAKURA 02', price:70, image:'images/tee-sakura-02-blanco.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A}] },
   { id:'short-01', name:'DFORZZE SHORT 01',      price:80, image:'images/short-negro-sakura.jpg',           sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A},{size:'XL',stock:A}] },
-  { id:'short-02', name:'DFORZZE SHORT 02',      price:80, image:'images/short-02-blanco.jpg',           sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A},{size:'XL',stock:A}] },
+  { id:'conjunto-blanco-plomo', name:'DFORZZE CONJUNTO BLANCO Y PLOMO', desc:'Incluye polo y short, los dos en la misma talla.', set:true, price:130, image:'images/conjunto-blanco-plomo.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
   { id:'tee-sakura',    name:'DFORZZE TEE SAKURA',    price:70, image:'images/tee-sakura-blanco.jpg',  sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A}] },
-  { id:'tee-sakura-02', name:'DFORZZE TEE SAKURA 02', price:70, image:'images/tee-sakura-02-blanco.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A}] }
+  { id:'short-02', name:'DFORZZE SHORT 02',      price:80, image:'images/short-02-blanco.jpg',           sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A},{size:'XL',stock:A}] }
 ];
 
 var MK_P = [], mkCur = null, mkSize = null;
@@ -637,13 +644,13 @@ function renderProducts(list){
   MK_P.forEach(function(p,k){
     var st = totalStock(p), th = p.lowStockThreshold || 5, badge = '';
     if(p.badge) badge = '<span class="pc-badge">' + esc(p.badge) + '</span>';
-    h += '<button class="pc' + (st===0?' is-out':'') + '" onclick="mkOpen(' + k + ')">' +
+    h += '<button class="pc' + (st===0?' is-out':'') + (p.set?' is-set':'') + '" onclick="mkOpen(' + k + ')">' +
            '<span class="pc-img"><img src="' + esc(prodImage(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' + badge + '</span>' +
            '<span class="pc-meta"><span class="pc-name">' + esc(p.name) + '</span><span class="pc-price">' + money(p.price) + '</span></span>' +
          '</button>';
   });
   grid.innerHTML = h;
-  document.getElementById('coleccion').style.setProperty('--n', MK_P.length);
+  document.getElementById('coleccion').style.setProperty('--n', MK_P.length === 6 ? 3 : MK_P.length);   // 6 productos = 2 filas de 3
   var c = document.getElementById('colCount');
   if(c) c.textContent = MK_P.length + (MK_P.length === 1 ? ' pieza' : ' piezas') + ' · sin restock';
 }
@@ -658,6 +665,7 @@ function mkOpen(k){
   document.getElementById('qvImg').alt = p.name;
   document.getElementById('qvName').textContent = p.name;
   document.getElementById('qvPrice').textContent = money(p.price);
+  document.getElementById('qvDesc').textContent = p.desc || '';
   var h = '';
   (p.sizes||[]).forEach(function(s){
     var out = !(Number(s.stock) > 0);
@@ -1057,7 +1065,7 @@ function ckRenderListo(body, foot){
   body.innerHTML = '<div class="ck-done"><div class="ic">✓</div><h3>¡Pedido enviado!</h3>' +
     '<p>Último paso: en el chat de WhatsApp que se abrió, <b>adjunta la captura de tu Yape</b> y envía el mensaje.</p>' +
     '<span class="ck-code">#' + ckCode + '</span>' +
-    (ckLast ? '<p class="ck-sum">' + ckLast.n + ' prenda(s) · ' + money(ckLast.total) + '</p>' : '') + '</div>';
+    (ckLast ? '<p class="ck-sum">' + ckLast.n + ' producto(s) · ' + money(ckLast.total) + '</p>' : '') + '</div>';
   foot.innerHTML = (ckLast ? '<a class="qv-add wa-btn" style="text-decoration:none" href="' + ckLast.url + '" target="_blank" rel="noopener">Abrir WhatsApp otra vez</a>' : '') +
     '<button class="ck-back" onclick="ckStep=\'cart\';mkCloseCart()">Seguir viendo la tienda</button>';
 }
