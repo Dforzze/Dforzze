@@ -454,7 +454,9 @@ footer{position:relative;overflow:hidden}
 .wa-float{display:none}
 .col{scroll-margin-top:60px}
 .pc:focus-visible,.tabs button:focus-visible,.hero-cta:focus-visible{outline:2px solid #f4a7c3;outline-offset:3px}
-.pc-inc,.pc-buy{display:none}
+.pc-inc{color:rgba(255,255,255,.65);font-size:13px;line-height:1.45}
+.pc-inc b{color:#fff;font-size:14px;font-weight:600}
+.pc-buy{display:none}
 .col-info{position:relative;z-index:2;color:rgba(255,255,255,.7);font-size:14px;line-height:1.45}
 .tabs{display:flex;position:relative;z-index:2;border-bottom:1px solid rgba(255,255,255,.16)}
 .tabs button{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px;color:rgba(255,255,255,.65);font-size:15px;font-weight:600}
@@ -481,12 +483,15 @@ body.con-carrito .buybar{display:flex!important}
   .col-grid{row-gap:44px!important}
   .pc-img{aspect-ratio:4/5!important}
   .pc-img img{object-fit:contain}
-  .pc-w .pc-meta{padding:14px 0 0;align-items:baseline}
+  .pc-w .pc-meta{padding:14px 0 0;align-items:baseline;flex-wrap:wrap}
+  .pc-w .pc-name{flex:1}
+  .pc-w .pc-inc{flex-basis:100%;margin-top:-4px}
   .pc-w .pc-name{font-size:16px!important;font-weight:600}
   .pc-w .pc-price{font-size:18px!important;font-weight:700;color:#fff}
 }
 @media(min-width:768px) and (max-width:1023px){
-  .pc-w .pc-meta{flex-direction:column;gap:3px}
+  .pc-w .pc-meta{flex-direction:column;flex-wrap:nowrap;gap:3px}
+  .pc-w .pc-name,.pc-w .pc-inc{flex:none;margin-top:0}
   .hero-copy{padding-left:24px!important}
 }
 /* en pantallas anchas el total va en el encabezado, para no tapar tallas */
@@ -524,7 +529,7 @@ body.con-carrito .buybar{display:flex!important}
   .pc-w.is-set .pc{display:grid;grid-template-columns:46% 1fr;column-gap:14px}
   .pc-w.is-set .pc-meta{padding:16px 14px 14px 0;justify-content:flex-start}
   .pc-w.is-set .pc-buy{display:block;align-self:flex-start;margin-top:auto;color:rgba(255,255,255,.8);font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-  .pc-w.is-set .pc-inc{display:block;margin-top:6px;color:rgba(255,255,255,.65);font-size:14px}
+  .pc-w.is-set .pc-inc{margin-top:6px}
   .pc-w.is-set .pc-name{font-size:17px!important}
   .pc-w.is-set .pc-price{font-size:20px!important;margin-top:4px}
   @media(max-width:374px){.pc-w.is-set .pc{grid-template-columns:42% 1fr}.pc-w.is-set .pc-img{aspect-ratio:auto!important;height:210px}.pc-w.is-set .pc-img img{object-fit:contain}.pc-w.is-set .pc-name{font-size:15px!important}.pc-w.is-set .pc-price{font-size:17px!important}}
@@ -728,6 +733,14 @@ function money(n){ n = Number(n)||0; return 'S/ ' + (n % 1 ? n.toFixed(2) : n); 
 function totalStock(p){ return (p.sizes||[]).reduce(function(s,x){ return s + (Number(x.stock)||0); }, 0); }
 function prodImage(p){ return p.image || (p.images && p.images[0]) || ''; }
 
+// Lo que cuestan las prendas de un conjunto compradas por separado (0 si alguna no se vende suelta).
+function suelto(p){
+  return p.app.reduce(function(t, a){
+    var x = PRODUCTS.filter(function(q){ return !q.set && q.app.length === 1 && q.app[0] === a; })[0];
+    return t === null || !x ? null : t + x.price;
+  }, 0) || 0;
+}
+
 // ── Productos ────────────────────────────────────────────────
 function renderProducts(list){
   MK_P = (list||[]).filter(function(p){ return p && p.name && p.status !== 'hidden' && totalStock(p) > 0; });   // no se muestran agotados
@@ -742,7 +755,7 @@ function renderProducts(list){
     if(p.badge) badge = '<span class="pc-badge">' + esc(p.badge) + '</span>';
     h += '<div class="pc-w' + (p.set?' is-set':'') + '" data-tipo="' + esc(p.tipo) + '"><button class="pc' + (st===0?' is-out':'') + '" onclick="mkOpen(' + k + ')">' +
            '<span class="pc-img"><img src="' + esc(prodImage(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' + badge + '</span>' +
-           '<span class="pc-meta"><span class="pc-name">' + esc(p.name).replace(/^DFORZZE /, '<span class="nm-b">DFORZZE </span>') + '</span><span class="pc-price">' + money(p.price) + '</span>' + (p.set ? '<span class="pc-inc">Polo y short</span><span class="pc-buy">Comprar</span>' : '') + '</span>' +
+           '<span class="pc-meta"><span class="pc-name">' + esc(p.name).replace(/^DFORZZE /, '<span class="nm-b">DFORZZE </span>') + '</span><span class="pc-price">' + money(p.price) + '</span>' + (p.set ? (suelto(p) > p.price ? '<span class="pc-inc"><b>Ahorras ' + money(suelto(p) - p.price) + '</b><br>Polo y short por separado: ' + money(suelto(p)) + '</span>' : '') + '<span class="pc-buy">Comprar</span>' : '') + '</span>' +
          '</button></div>';
   });
   grid.innerHTML = h;
@@ -802,7 +815,7 @@ function mkOpen(k){
   document.getElementById('qvImg').alt = p.name;
   document.getElementById('qvName').textContent = p.name;
   document.getElementById('qvPrice').textContent = money(p.price);
-  document.getElementById('qvDesc').textContent = p.desc || '';
+  document.getElementById('qvDesc').textContent = (p.desc || '') + (p.set && suelto(p) > p.price ? ' Por separado cuestan ' + money(suelto(p)) + ': ahorras ' + money(suelto(p) - p.price) + '.' : '');
   var h = '';
   (p.sizes||[]).forEach(function(s){
     var out = !(Number(s.stock) > 0);
