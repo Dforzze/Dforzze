@@ -454,9 +454,11 @@ footer{position:relative;overflow:hidden}
 .wa-float{display:none}
 .col{scroll-margin-top:60px}
 .pc:focus-visible,.tabs button:focus-visible,.hero-cta:focus-visible{outline:2px solid #f4a7c3;outline-offset:3px}
-/* un solo "+" por prenda; la talla se elige al tocarla */
-.pc-plus{position:absolute;right:10px;bottom:10px;width:36px;height:36px;background:linear-gradient(#000,#000) center/14px 2px no-repeat,linear-gradient(#000,#000) center/2px 14px no-repeat,#f4a7c3}
-.pc-buy{display:none}
+.pc-inc,.pc-buy{display:none}
+/* "Comprar" con forma de pétalo */
+.pc-buy,.hero-copy > .hero-cta{border-radius:4px 22px 4px 22px}
+.hero-copy > .hero-cta{background:#f4a7c3!important}
+.hero-copy > .hero-cta:hover{background:#fff!important}
 .col-info{position:relative;z-index:2;color:rgba(255,255,255,.7);font-size:14px;line-height:1.45}
 .tabs{display:flex;position:relative;z-index:2;border-bottom:1px solid rgba(255,255,255,.16)}
 .tabs button{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px;color:rgba(255,255,255,.65);font-size:15px;font-weight:600}
@@ -525,8 +527,10 @@ body.con-carrito .buybar{display:flex!important}
   .pc-w.is-set{order:-1;grid-column:1/-1;position:relative;background:#161616}
   .pc-w.is-set .pc{display:grid;grid-template-columns:46% 1fr;column-gap:14px}
   .pc-w.is-set .pc-meta{padding:16px 14px 14px 0;justify-content:flex-start}
-  .pc-w.is-set .pc-plus{display:none}
-  .pc-w.is-set .pc-buy{display:flex;align-items:center;justify-content:center;margin-top:auto;height:46px;background:#fff;color:#000;font-size:15px;font-weight:700}
+  .pc-w.is-set .pc-buy{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:auto;height:46px;border:1.5px solid #f4a7c3;color:#f4a7c3;font-size:15px;font-weight:700}
+  .pc-w.is-set .pc-buy::before{content:"";width:18px;height:18px;background:url(images/sakura/flower.svg) center/contain no-repeat}
+  .pc-w.is-set .pc:active .pc-buy{background:#f4a7c3;color:#000}
+  .pc-w.is-set .pc-inc{display:block;margin-top:6px;color:rgba(255,255,255,.65);font-size:14px}
   .pc-w.is-set .pc-name{font-size:17px!important}
   .pc-w.is-set .pc-price{font-size:20px!important;margin-top:4px}
   @media(max-width:374px){.pc-w.is-set .pc{grid-template-columns:42% 1fr}.pc-w.is-set .pc-img{aspect-ratio:auto!important;height:210px}.pc-w.is-set .pc-img img{object-fit:contain}.pc-w.is-set .pc-name{font-size:15px!important}.pc-w.is-set .pc-price{font-size:17px!important}}
@@ -657,7 +661,7 @@ function toggleMobMenu(){
 
 <section class="col" id="coleccion"><img class="sk-a" src="images/sakura/branch_tr.svg" alt=""><img class="sk-b" src="images/sakura/branch_bl.svg" alt="">
   <div class="col-head"><h2>La colección<span class="jp-sub">コレクション</span></h2><span id="colCount">Sin restock</span></div>
-  <p class="col-info">Envío a todo el Perú desde <span id="colEnvio">S/ 12</span>. Pagas con Yape.</p>
+  <p class="col-info">Envío a todo el Perú desde <span id="colEnvio">S/ 12</span>. Pagas con Yape.<br>Toca una prenda para elegir tu talla.</p>
   <div class="tabs" id="tabs" role="group" aria-label="Filtrar prendas"></div>
   <div class="col-grid"><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div></div>
 </section>
@@ -743,8 +747,8 @@ function renderProducts(list){
     var st = totalStock(p), th = p.lowStockThreshold || 5, badge = '';
     if(p.badge) badge = '<span class="pc-badge">' + esc(p.badge) + '</span>';
     h += '<div class="pc-w' + (p.set?' is-set':'') + '" data-tipo="' + esc(p.tipo) + '"><button class="pc' + (st===0?' is-out':'') + '" onclick="mkOpen(' + k + ')">' +
-           '<span class="pc-img"><img src="' + esc(prodImage(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' + badge + '<span class="pc-plus" aria-hidden="true"></span></span>' +
-           '<span class="pc-meta"><span class="pc-name">' + esc(p.name).replace(/^DFORZZE /, '<span class="nm-b">DFORZZE </span>') + '</span><span class="pc-price">' + money(p.price) + '</span><span class="pc-buy">Comprar</span></span>' +
+           '<span class="pc-img"><img src="' + esc(prodImage(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' + badge + '</span>' +
+           '<span class="pc-meta"><span class="pc-name">' + esc(p.name).replace(/^DFORZZE /, '<span class="nm-b">DFORZZE </span>') + '</span><span class="pc-price">' + money(p.price) + '</span>' + (p.set ? '<span class="pc-inc">Polo y short</span><span class="pc-buy">Comprar</span>' : '') + '</span>' +
          '</button></div>';
   });
   grid.innerHTML = h;
