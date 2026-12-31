@@ -616,7 +616,7 @@ var CART_KEY  = 'dforzze_cart_wa';
 var MAX_PRODUCTS = 6;            // la tienda muestra como máximo 6 productos
 
 // ── TUS PRODUCTOS ── (para cambiar nombre, precio, foto o tallas, edita aquí)
-// Las tallas y cuántas quedan salen solas del inventario de tu app (Ropa). 'app' dice qué prendas de la app usa cada producto.
+// Las tallas y lo agotado salen solos del inventario de tu app (Ropa). 'app' dice qué prendas de la app usa cada producto.
 // Las tallas de esta lista (con A) solo se usan si la app no responde: ahí el stock lo confirmas tú por WhatsApp.
 var STOCK_URL = 'https://dforzze-app.netlify.app/api/tienda';
 var A = 99;
@@ -661,7 +661,7 @@ function renderProducts(list){
 }
 
 // ── Inventario de la app ─────────────────────────────────────
-var STOCK = null;   // {idPrenda:{talla:cuántas quedan}}; null = la app no respondió
+var STOCK = null;   // {idPrenda:{talla:0 a 3}}, la app nunca manda más de 3; null = la app no respondió
 function loadStock(){
   var ab = window.AbortController ? new AbortController() : null;
   var tm = setTimeout(function(){ if(ab) ab.abort(); }, 5000);
@@ -704,7 +704,7 @@ function mkOpen(k){
   (p.sizes||[]).forEach(function(s){
     var out = !(Number(s.stock) > 0);
     h += '<button' + (out ? ' disabled' : '') + ' data-size="' + esc(s.size) + '" onclick="mkPick(this)">' + esc(s.size) +
-         (STOCK ? '<small>' + (out ? 'Agotado' : s.stock === 1 ? 'Queda 1' : 'Quedan ' + s.stock) + '</small>' : '') + '</button>';
+         (out ? '<small>Agotado</small>' : '') + '</button>';
   });
   document.getElementById('qvSizes').innerHTML = h;
   var a = document.getElementById('qvAdd');
@@ -811,7 +811,7 @@ var YAPE_NAME   = 'Aldo Junior Razzeto Arroyo';
 var YAPE_NUMBER = '960996988';
 
 var ckStep = 'cart', ckShot = null, ckCode = '', ckAviso = '';
-var CK_TOPE = 'No quedan más de esa talla.', CK_CAMBIO = 'Alguien compró antes y ya no alcanza. Ajustamos tu carrito a lo que queda.';
+var CK_TOPE = 'Llegaste al máximo de esa talla. Si quieres más, escríbenos por WhatsApp.', CK_CAMBIO = 'Alguien compró antes y ya no alcanza. Ajustamos tu carrito.';
 function ckTotal(){ return getCart().reduce(function(s,i){ return s + i.price*i.qty; }, 0); }
 function ckData(){ try{ return JSON.parse(localStorage.getItem('dforzze_ck')||'{}'); }catch(e){ return {}; } }
 function ckSave(d){ localStorage.setItem('dforzze_ck', JSON.stringify(d)); }
