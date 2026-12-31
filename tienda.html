@@ -211,7 +211,8 @@ button{font-family:inherit;cursor:pointer}
 .qv-desc:empty{display:none}
 .qv-lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:10px}
 .qv-sizes{display:flex;gap:8px;margin-bottom:22px}
-.qv-sizes button{min-width:52px;height:44px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.qv-sizes button{min-width:72px;height:52px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.qv-sizes button small{display:block;font-size:10px;font-weight:400;margin-top:2px;opacity:.7}
 .qv-sizes button:hover{border-color:#fff}
 .qv-sizes button.on{background:#fff;color:#000;border-color:#fff}
 .qv-add{width:100%;height:52px;border:none;background:#fff;color:#000;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
@@ -226,13 +227,14 @@ button{font-family:inherit;cursor:pointer}
 .pc.is-out .pc-img img{opacity:.45;filter:grayscale(1)}
 .pc-badge.pc-out{background:#fff;color:#000}
 .col-empty{grid-column:1/-1;color:rgba(255,255,255,.5);font-size:14px;padding:40px 0}
-.qv-sizes button:disabled{opacity:.3;text-decoration:line-through;cursor:not-allowed}
+.qv-sizes button:disabled{color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.12);border-style:dashed;cursor:not-allowed}
 /* ===== Carrito ===== */
 .cart{background:#0d0d0d}
 .cart-h{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.08)}
 .cart-h p{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
 .cart-h button{background:none;border:none;color:rgba(255,255,255,.6);font-size:16px;cursor:pointer}
 .cart-b{flex:1;overflow-y:auto;padding:8px 24px}
+.cart-aviso{background:#f4a7c3;color:#0a0a0a;font-size:13px;line-height:1.4;padding:12px 14px;margin:16px 0}
 .cart-empty{color:rgba(255,255,255,.45);font-size:14px;padding:32px 0}
 .ci{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 .ci img{width:72px;height:90px;object-fit:cover;background:#fff;flex-shrink:0}
@@ -614,15 +616,18 @@ var CART_KEY  = 'dforzze_cart_wa';
 var MAX_PRODUCTS = 6;            // la tienda muestra como máximo 6 productos
 
 // ── TUS PRODUCTOS ── (para cambiar nombre, precio, foto o tallas, edita aquí)
-var A = 99; // siempre disponible: el stock lo confirmas tú por WhatsApp
+// Las tallas y cuántas quedan salen solas del inventario de tu app (Ropa). 'app' dice qué prendas de la app usa cada producto.
+// Las tallas de esta lista (con A) solo se usan si la app no responde: ahí el stock lo confirmas tú por WhatsApp.
+var STOCK_URL = 'https://dforzze-app.netlify.app/api/tienda';
+var A = 99;
 // Cada fila en computadora es un look: conjunto, polo y short. En celular los conjuntos (set:true) salen primero.
 var PRODUCTS = [
-  { id:'conjunto-negro', name:'DFORZZE CONJUNTO NEGRO', desc:'Incluye polo y short, los dos en la misma talla.', set:true, price:130, image:'images/conjunto-negro.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
-  { id:'tee-sakura-02', name:'DFORZZE TEE SAKURA 02', price:70, image:'images/tee-sakura-02-blanco.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A}] },
-  { id:'short-01', name:'DFORZZE SHORT 01',      price:80, image:'images/short-negro-sakura.jpg',           sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A},{size:'XL',stock:A}] },
-  { id:'conjunto-blanco-plomo', name:'DFORZZE CONJUNTO BLANCO Y PLOMO', desc:'Incluye polo y short, los dos en la misma talla.', set:true, price:130, image:'images/conjunto-blanco-plomo.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
-  { id:'tee-sakura',    name:'DFORZZE TEE SAKURA',    price:70, image:'images/tee-sakura-blanco.jpg',  sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A}] },
-  { id:'short-02', name:'DFORZZE SHORT 02',      price:80, image:'images/short-02-blanco.jpg',           sizes:[{size:'S',stock:A},{size:'M',stock:A},{size:'L',stock:A},{size:'XL',stock:A}] }
+  { id:'conjunto-negro', app:['t2','s1'], name:'DFORZZE CONJUNTO NEGRO', desc:'Incluye polo y short, los dos en la misma talla.', set:true, price:130, image:'images/conjunto-negro.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
+  { id:'tee-sakura-02', app:['t2'], name:'DFORZZE TEE SAKURA 02', price:70, image:'images/tee-sakura-02-blanco.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
+  { id:'short-01', app:['s1'], name:'DFORZZE SHORT 01',      price:80, image:'images/short-negro-sakura.jpg',           sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
+  { id:'conjunto-blanco-plomo', app:['t1','s2'], name:'DFORZZE CONJUNTO BLANCO Y PLOMO', desc:'Incluye polo y short, los dos en la misma talla.', set:true, price:130, image:'images/conjunto-blanco-plomo.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
+  { id:'tee-sakura', app:['t1'],    name:'DFORZZE TEE SAKURA',    price:70, image:'images/tee-sakura-blanco.jpg',  sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
+  { id:'short-02', app:['s2'], name:'DFORZZE SHORT 02',      price:80, image:'images/short-02-blanco.jpg',           sizes:[{size:'S',stock:A},{size:'M',stock:A}] }
 ];
 
 var MK_P = [], mkCur = null, mkSize = null;
@@ -655,7 +660,36 @@ function renderProducts(list){
   if(c) c.textContent = MK_P.length + (MK_P.length === 1 ? ' pieza' : ' piezas') + ' · sin restock';
 }
 
-function loadProducts(){ renderProducts(PRODUCTS); }
+// ── Inventario de la app ─────────────────────────────────────
+var STOCK = null;   // {idPrenda:{talla:cuántas quedan}}; null = la app no respondió
+function loadStock(){
+  var ab = window.AbortController ? new AbortController() : null;
+  var tm = setTimeout(function(){ if(ab) ab.abort(); }, 5000);
+  return fetch(STOCK_URL, ab ? { signal:ab.signal } : {}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+    if(!j || !j.prendas) throw 0;
+    STOCK = j.prendas;
+    PRODUCTS.forEach(function(p){
+      var ps = p.app.map(function(id){ return STOCK[id] || {}; });
+      // Un conjunto solo sale en una talla si hay polo y short en esa talla.
+      p.sizes = Object.keys(ps[0]).filter(function(t){ return ps.every(function(x){ return t in x; }); })
+        .map(function(t){ return { size:t, stock:Math.min.apply(null, ps.map(function(x){ return x[t]; })) }; });
+    });
+  }).catch(function(){}).then(function(){ clearTimeout(tm); });
+}
+function prodById(id){ return PRODUCTS.filter(function(x){ return x.id === id; })[0]; }
+// Baja las cantidades del carrito que ya no alcanzan. Devuelve true si cambió algo.
+function fixCart(){
+  if(!STOCK) return false;
+  var c = getCart(), out = [], cambio = false;
+  c.forEach(function(i){
+    var max = maxFor(i.id, i.size, out);
+    if(i.qty > max){ i.qty = max; cambio = true; }
+    if(i.qty > 0) out.push(i);
+  });
+  if(cambio) setCart(out);
+  return cambio;
+}
+function loadProducts(){ loadStock().then(function(){ if(fixCart()) ckAviso = CK_CAMBIO; renderProducts(PRODUCTS); if(ckStep === 'cart' && document.getElementById('cart').classList.contains('open')) renderCart(); }); }
 
 // ── Vista rápida (panel / hoja inferior) ─────────────────────
 function mkOpen(k){
@@ -669,7 +703,8 @@ function mkOpen(k){
   var h = '';
   (p.sizes||[]).forEach(function(s){
     var out = !(Number(s.stock) > 0);
-    h += '<button' + (out ? ' disabled title="Agotado"' : '') + ' data-size="' + esc(s.size) + '" onclick="mkPick(this)">' + esc(s.size) + '</button>';
+    h += '<button' + (out ? ' disabled' : '') + ' data-size="' + esc(s.size) + '" onclick="mkPick(this)">' + esc(s.size) +
+         (STOCK ? '<small>' + (out ? 'Agotado' : s.stock === 1 ? 'Queda 1' : 'Quedan ' + s.stock) + '</small>' : '') + '</button>';
   });
   document.getElementById('qvSizes').innerHTML = h;
   var a = document.getElementById('qvAdd');
@@ -694,10 +729,16 @@ function mkClose(){
 // ── Carrito ──────────────────────────────────────────────────
 function getCart(){ try{ return JSON.parse(localStorage.getItem(CART_KEY)||'[]'); }catch(e){ return []; } }
 function setCart(c){ localStorage.setItem(CART_KEY, JSON.stringify(c)); updateBadge(); }
-function sizeStock(id,size){
-  var p = MK_P.filter(function(x){ return x.id === id; })[0]; if(!p) return 99;
-  var s = (p.sizes||[]).filter(function(x){ return x.size === size; })[0];
-  return s ? Math.min(10, Number(s.stock)||0) : 0;
+// Cuántas se pueden llevar de un producto y talla, contando lo que ya usan las otras líneas del carrito
+// (el conjunto y las prendas sueltas salen del mismo inventario).
+function maxFor(id, size, otras){
+  var p = prodById(id); if(!p) return 0;
+  if(!STOCK) return 10;
+  return Math.max(0, Math.min.apply(null, [10].concat(p.app.map(function(a){
+    var q = (STOCK[a] || {})[size] || 0;
+    otras.forEach(function(o){ var x = prodById(o.id); if(o.size === size && x && x.app.indexOf(a) >= 0) q -= o.qty; });
+    return q;
+  }))));
 }
 function updateBadge(){
   var n = getCart().reduce(function(s,i){ return s + i.qty; }, 0);
@@ -706,9 +747,11 @@ function updateBadge(){
 }
 function mkAdd(){
   var p = MK_P[mkCur]; if(!p || !mkSize) return;
-  var c = getCart(), max = sizeStock(p.id, mkSize);
+  var c = getCart();
   var it = c.filter(function(i){ return i.id === p.id && i.size === mkSize; })[0];
-  if(it){ if(it.qty < max) it.qty++; }
+  var max = maxFor(p.id, mkSize, c.filter(function(i){ return i !== it; }));
+  if((it ? it.qty : 0) >= max) ckAviso = CK_TOPE;
+  else if(it) it.qty++;
   else c.push({ id:p.id, name:p.name, size:mkSize, price:Number(p.price)||0, image:prodImage(p), qty:1 });
   setCart(c);
   ckStep = 'cart';
@@ -717,9 +760,9 @@ function mkAdd(){
 }
 function cartQty(i,d){
   var c = getCart(); if(!c[i]) return;
-  var max = sizeStock(c[i].id, c[i].size);
+  var max = maxFor(c[i].id, c[i].size, c.filter(function(x,k){ return k !== i; }));
   c[i].qty += d;
-  if(c[i].qty > max) c[i].qty = max;
+  if(c[i].qty > max){ c[i].qty = max; ckAviso = CK_TOPE; }
   if(c[i].qty <= 0) c.splice(i,1);
   setCart(c); renderCart();
 }
@@ -730,8 +773,9 @@ function renderCart(){
   if(ckStep === 'datos'){ ckRenderDatos(body, foot); foot.style.display = 'block'; return; }
   if(ckStep === 'pago'){ ckRenderPago(body, foot); foot.style.display = 'block'; return; }
   if(ckStep === 'listo'){ ckRenderListo(body, foot); foot.style.display = 'block'; return; }
+  var aviso = ckAviso ? '<p class="cart-aviso" role="status">' + ckAviso + '</p>' : ''; ckAviso = '';
   if(!c.length){
-    body.innerHTML = '<p class="cart-empty">Tu carrito está vacío.</p>';
+    body.innerHTML = aviso + '<p class="cart-empty">Tu carrito está vacío.</p>';
     foot.style.display = 'none'; return;
   }
   var h = '', tot = 0;
@@ -742,7 +786,7 @@ function renderCart(){
            '<div class="ci-qty"><button onclick="cartQty(' + k + ',-1)" aria-label="Quitar uno">−</button><span>' + i.qty + '</span><button onclick="cartQty(' + k + ',1)" aria-label="Agregar uno">+</button></div>' +
          '</div><p class="ci-tot">' + money(i.price * i.qty) + '</p></div>';
   });
-  body.innerHTML = h;
+  body.innerHTML = aviso + h;
   foot.innerHTML = '<div class="cart-row"><span>Total</span><b id="cartTotal">' + money(tot) + '</b></div>' +
     '<button class="qv-add" onclick="ckGo(\'datos\')">Continuar · Pagar con Yape</button>' +
     '<p class="qv-note">Pagas con Yape y te confirmamos por WhatsApp.</p>';
@@ -766,7 +810,8 @@ var YAPE_QR     = 'images/yape-qr.png';
 var YAPE_NAME   = 'Aldo Junior Razzeto Arroyo';
 var YAPE_NUMBER = '960996988';
 
-var ckStep = 'cart', ckShot = null, ckCode = '';
+var ckStep = 'cart', ckShot = null, ckCode = '', ckAviso = '';
+var CK_TOPE = 'No quedan más de esa talla.', CK_CAMBIO = 'Alguien compró antes y ya no alcanza. Ajustamos tu carrito a lo que queda.';
 function ckTotal(){ return getCart().reduce(function(s,i){ return s + i.price*i.qty; }, 0); }
 function ckData(){ try{ return JSON.parse(localStorage.getItem('dforzze_ck')||'{}'); }catch(e){ return {}; } }
 function ckSave(d){ localStorage.setItem('dforzze_ck', JSON.stringify(d)); }
@@ -995,7 +1040,13 @@ function ckDatosOk(){
     if(bad[0] === 'fMap' && d.lat && ckShip(d) === null) ckShipUI();
     return;
   }
-  ckShot = null; ckGo('pago');
+  // Antes de cobrar se mira otra vez el inventario, para que nadie pague algo que ya se vendió.
+  var b = document.querySelector('#cartFoot .qv-add'); if(b){ b.disabled = true; b.textContent = 'Revisando stock…'; }
+  loadStock().then(function(){
+    var cambio = fixCart(); renderProducts(PRODUCTS); ckShot = null;
+    if(ckStep !== 'datos') return;
+    if(cambio){ ckAviso = CK_CAMBIO; ckGo('cart'); } else ckGo('pago');
+  });
 }
 function ckEntTxt(d){
   if(d.entrega === 'shalom') return 'Shalom — ' + d.ciudad + ' — Agencia: ' + d.agencia + '\nDNI: ' + d.dni;
