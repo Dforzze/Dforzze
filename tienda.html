@@ -442,7 +442,60 @@ footer{position:relative;overflow:hidden}
   .col-grid{grid-template-columns:1fr 1fr!important;gap:8px!important;row-gap:24px!important;padding:0 10px!important;max-width:none!important}
   .col-head{padding:0 10px!important}
   .pc-name,.pc-price{font-size:13px!important}
-  .pc.is-set{order:-1}
+}
+</style>
+<style>
+/* ===== Celular: comprar desde la lista ===== */
+.pc-w{min-width:0}
+.hd-wa,.pc-sz,.tabs,.buybar,.col-info,.hero-cta{display:none}
+@media(max-width:767px){
+  /* portada más baja, para que la ropa asome en la primera pantalla */
+  .hero-section{height:52svh!important;min-height:340px!important}
+  .hero-copy{padding:0 14px 20px!important}
+  .hero-copy > .fade-up{margin-bottom:16px!important}
+  .hero-copy > .hero-extra,.hero-copy > .mk-down,.jp-vert{display:none!important}
+  .hero-copy > .hero-cta{display:flex!important;align-items:center;height:50px;margin-bottom:0!important;background:#fff;color:#000;font-size:15px;font-weight:700}
+  /* WhatsApp va arriba, junto al carrito: flotando tapaba los botones de talla */
+  .wa-float{display:none}
+  header > div > div:last-child a.hd-wa{display:flex!important;grid-column:3;grid-row:1;justify-self:end;margin-right:44px}
+  /* encabezado de la lista */
+  .col{scroll-margin-top:54px}
+  .col{padding-top:28px!important;padding-bottom:48px!important}
+  .sk-a{display:none}
+  .col::before{display:none}
+  .col-head{padding:0 14px!important;margin-bottom:0!important}
+  #colCount{display:none}
+  .col-info{display:block;position:relative;z-index:2;padding:8px 14px 0;color:rgba(255,255,255,.7);font-size:14px;line-height:1.45}
+  .tabs{display:flex;position:relative;z-index:2;gap:22px;margin:14px 14px 18px;border-bottom:1px solid rgba(255,255,255,.16)}
+  .tabs button{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px;color:rgba(255,255,255,.65);font-size:15px;font-weight:600}
+  .tabs button.on{color:#fff;border-bottom-color:#f4a7c3}
+  /* fichas */
+  .col-grid{padding:0 14px!important;gap:12px!important;row-gap:28px!important}
+  .pc-w.off{display:none}
+  .pc-w .pc{width:100%}
+  .pc-w .nm-b{display:none}
+  .pc-w .pc-meta{padding:10px 0 0;gap:3px}
+  .pc-w .pc-name{font-size:15px!important;font-weight:600;line-height:1.25}
+  .pc-w .pc-price{font-size:16px!important;font-weight:700;color:#fff}
+  .pc-sz{display:block;margin-top:10px}
+  .pc-sz p{font-size:13px;color:rgba(255,255,255,.65);margin-bottom:6px}
+  .pc-sz div{display:flex;gap:8px}
+  .pc-sz button{flex:1;min-width:0;height:46px;background:#fff;color:#000;border:1px solid #fff;font-size:15px;font-weight:700}
+  .pc-sz button:active,.pc-sz button.ok{background:#f4a7c3;border-color:#f4a7c3}
+  .pc-sz button:disabled{background:none;color:rgba(255,255,255,.55);border:1px dashed rgba(255,255,255,.3);line-height:1.15}
+  .pc-sz button small{display:block;font-size:11px;font-weight:400}
+  /* conjunto: ancho completo, foto a un lado y compra al otro */
+  .pc-w.is-set{order:-1;grid-column:1/-1;position:relative;background:#161616}
+  .pc-w.is-set .pc{display:grid;grid-template-columns:46% 1fr;column-gap:14px;align-items:start}
+  .pc-w.is-set .pc-meta{padding:16px 14px 0 0}
+  .pc-w.is-set .pc-name{font-size:17px!important}
+  .pc-w.is-set .pc-price{font-size:20px!important;margin-top:4px}
+  .pc-w.is-set .pc-sz{position:absolute;left:calc(46% + 14px);right:14px;bottom:14px;margin:0}
+  @media(max-width:374px){.pc-w.is-set .pc{grid-template-columns:42% 1fr}.pc-w.is-set .pc-sz{left:calc(42% + 14px)}.pc-w.is-set .pc-img{aspect-ratio:auto!important;height:210px}.pc-w.is-set .pc-img img{object-fit:contain}.pc-w.is-set .pc-name{font-size:15px!important}.pc-w.is-set .pc-price{font-size:17px!important}}
+  /* barra del carrito */
+  .buybar{position:fixed;left:0;right:0;bottom:0;z-index:9001;align-items:center;justify-content:space-between;width:100%;border:none;background:#f4a7c3;color:#000;font-size:15px;font-weight:700;padding:17px 16px calc(17px + env(safe-area-inset-bottom))}
+  body.con-carrito .buybar{display:flex}
+  body.con-carrito footer{padding-bottom:140px!important}
 }
 </style></head>
 <body>
@@ -498,6 +551,7 @@ setTimeout(killSplash,3000);
 
     <!-- CTA -->
     <div style="flex:1;display:flex;justify-content:flex-end;align-items:center;gap:12px">
+      <a class="hd-ic hd-wa" href="https://wa.me/51947297117" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg></a>
       <button class="hd-ic hd-cart" aria-label="Carrito" onclick="mkOpenCart()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span id="mkCount" class="hd-badge">0</span></button>
       <!-- Hamburguesa solo en móvil -->
       <button id="mobMenuBtn" onclick="toggleMobMenu()" style="display:none;background:none;border:none;cursor:pointer;padding:4px;flex-direction:column;gap:5px;align-items:center;justify-content:center">
@@ -552,11 +606,12 @@ function toggleMobMenu(){
     </div>
 
     <!-- Divider -->
-    <div class="fade-up" style="width:48px;height:1px;background:rgba(255,255,255,.25);margin-bottom:24px;animation-delay:.4s"></div>
+    <div class="fade-up hero-extra" style="width:48px;height:1px;background:rgba(255,255,255,.25);margin-bottom:24px;animation-delay:.4s"></div>
 
-    <p class="fade-up" style="color:rgba(255,255,255,.55);font-size:14px;line-height:1.75;max-width:300px;margin-bottom:40px;animation-delay:.5s;font-weight:400;letter-spacing:.01em">Piezas que no se repiten.<br>Acceso limitado.<br>Lo que llevas dice dónde estás.</p>
+    <p class="fade-up hero-extra" style="color:rgba(255,255,255,.55);font-size:14px;line-height:1.75;max-width:300px;margin-bottom:40px;animation-delay:.5s;font-weight:400;letter-spacing:.01em">Piezas que no se repiten.<br>Acceso limitado.<br>Lo que llevas dice dónde estás.</p>
 
     <a href="#coleccion" class="fade-up mk-down" style="animation-delay:.65s">Ver la colección ↓</a>
+    <a href="#coleccion" class="fade-up hero-cta" style="animation-delay:.4s">Comprar ahora</a>
 
     </div>
 
@@ -567,6 +622,8 @@ function toggleMobMenu(){
 
 <section class="col" id="coleccion"><img class="sk-a" src="images/sakura/branch_tr.svg" alt=""><img class="sk-b" src="images/sakura/branch_bl.svg" alt="">
   <div class="col-head"><h2>La colección<span class="jp-sub">コレクション</span></h2><span id="colCount">Sin restock</span></div>
+  <p class="col-info">Envío a todo el Perú desde <span id="colEnvio">S/ 12</span>. Pagas con Yape.</p>
+  <div class="tabs" id="tabs" role="group" aria-label="Filtrar prendas"></div>
   <div class="col-grid"><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div><div class="pc pc-sk"><span class="pc-img"></span><span class="pc-meta"><span class="sk-l"></span></span></div></div>
 </section>
 <section class="look">
@@ -605,6 +662,7 @@ function toggleMobMenu(){
   <div id="cartBody" class="cart-b"></div>
   <div id="cartFoot" class="cart-f"></div>
 </aside>
+<button class="buybar" id="buybar" onclick="mkOpenCart()"><span id="buyN" aria-live="polite"></span><span>Ver carrito</span></button>
 <a class="wa-float" href="https://wa.me/51947297117" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg></a>
 <script>
 // ============================================================
@@ -622,12 +680,12 @@ var STOCK_URL = 'https://dforzze-app.netlify.app/api/tienda';
 var A = 99;
 // Cada fila en computadora es un look: conjunto, polo y short. En celular los conjuntos (set:true) salen primero.
 var PRODUCTS = [
-  { id:'conjunto-negro', app:['t2','s1'], name:'DFORZZE CONJUNTO NEGRO', desc:'Incluye polo y short, los dos en la misma talla.', set:true, price:130, image:'images/conjunto-negro.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
-  { id:'tee-sakura-02', app:['t2'], name:'DFORZZE TEE SAKURA 02', price:70, image:'images/tee-sakura-02-blanco.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
-  { id:'short-01', app:['s1'], name:'DFORZZE SHORT 01',      price:80, image:'images/short-negro-sakura.jpg',           sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
-  { id:'conjunto-blanco-plomo', app:['t1','s2'], name:'DFORZZE CONJUNTO BLANCO Y PLOMO', desc:'Incluye polo y short, los dos en la misma talla.', set:true, price:130, image:'images/conjunto-blanco-plomo.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
-  { id:'tee-sakura', app:['t1'],    name:'DFORZZE TEE SAKURA',    price:70, image:'images/tee-sakura-blanco.jpg',  sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
-  { id:'short-02', app:['s2'], name:'DFORZZE SHORT 02',      price:80, image:'images/short-02-blanco.jpg',           sizes:[{size:'S',stock:A},{size:'M',stock:A}] }
+  { id:'conjunto-negro', tipo:'Conjuntos', app:['t2','s1'], name:'DFORZZE CONJUNTO NEGRO', desc:'Incluye polo y short, los dos en la misma talla.', set:true, price:130, image:'images/conjunto-negro.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
+  { id:'tee-sakura-02', tipo:'Polos', app:['t2'], name:'DFORZZE TEE SAKURA 02', price:70, image:'images/tee-sakura-02-blanco.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
+  { id:'short-01', tipo:'Shorts', app:['s1'], name:'DFORZZE SHORT 01',      price:80, image:'images/short-negro-sakura.jpg',           sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
+  { id:'conjunto-blanco-plomo', tipo:'Conjuntos', app:['t1','s2'], name:'DFORZZE CONJUNTO BLANCO Y PLOMO', desc:'Incluye polo y short, los dos en la misma talla.', set:true, price:130, image:'images/conjunto-blanco-plomo.jpg', sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
+  { id:'tee-sakura', tipo:'Polos', app:['t1'],    name:'DFORZZE TEE SAKURA',    price:70, image:'images/tee-sakura-blanco.jpg',  sizes:[{size:'S',stock:A},{size:'M',stock:A}] },
+  { id:'short-02', tipo:'Shorts', app:['s2'], name:'DFORZZE SHORT 02',      price:80, image:'images/short-02-blanco.jpg',           sizes:[{size:'S',stock:A},{size:'M',stock:A}] }
 ];
 
 var MK_P = [], mkCur = null, mkSize = null;
@@ -649,16 +707,42 @@ function renderProducts(list){
   MK_P.forEach(function(p,k){
     var st = totalStock(p), th = p.lowStockThreshold || 5, badge = '';
     if(p.badge) badge = '<span class="pc-badge">' + esc(p.badge) + '</span>';
-    h += '<button class="pc' + (st===0?' is-out':'') + (p.set?' is-set':'') + '" onclick="mkOpen(' + k + ')">' +
+    h += '<div class="pc-w' + (p.set?' is-set':'') + '" data-tipo="' + esc(p.tipo) + '"><button class="pc' + (st===0?' is-out':'') + '" onclick="mkOpen(' + k + ')">' +
            '<span class="pc-img"><img src="' + esc(prodImage(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' + badge + '</span>' +
-           '<span class="pc-meta"><span class="pc-name">' + esc(p.name) + '</span><span class="pc-price">' + money(p.price) + '</span></span>' +
-         '</button>';
+           '<span class="pc-meta"><span class="pc-name">' + esc(p.name).replace(/^DFORZZE /, '<span class="nm-b">DFORZZE </span>') + '</span><span class="pc-price">' + money(p.price) + '</span></span>' +
+         '</button>' + szButtons(p) + '</div>';
   });
   grid.innerHTML = h;
+  renderTabs();
   document.getElementById('coleccion').style.setProperty('--n', MK_P.length === 6 ? 3 : MK_P.length);   // 6 productos = 2 filas de 3
   var c = document.getElementById('colCount');
   if(c) c.textContent = MK_P.length + (MK_P.length === 1 ? ' pieza' : ' piezas') + ' · sin restock';
 }
+
+// ── Celular: tallas en la ficha y filtro por tipo ────────────
+function szButtons(p){
+  return '<div class="pc-sz"><p>Agregar talla</p><div>' + (p.sizes||[]).map(function(s){
+    var out = !(Number(s.stock) > 0);
+    return '<button' + (out ? ' disabled' : '') + ' data-id="' + esc(p.id) + '" data-size="' + esc(s.size) + '" onclick="quickAdd(this)" aria-label="' +
+      esc((out ? 'Agotado: ' : 'Agregar ') + p.name + ', talla ' + s.size) + '">' + esc(s.size) + (out ? '<small>Agotado</small>' : '') + '</button>';
+  }).join('') + '</div></div>';
+}
+function quickAdd(b){
+  // Si ya no alcanza, el carrito se abre con el aviso; si entró, se queda en la lista.
+  if(!addToCart(prodById(b.getAttribute('data-id')), b.getAttribute('data-size'))){ ckStep = 'cart'; mkOpenCart(); return; }
+  var t = b.getAttribute('data-size');
+  b.classList.add('ok'); b.textContent = 'Listo';
+  clearTimeout(b._t); b._t = setTimeout(function(){ b.classList.remove('ok'); b.textContent = t; }, 1100);
+}
+var tabSel = '';
+function renderTabs(){
+  var tipos = ['Conjuntos','Polos','Shorts'].filter(function(t){ return MK_P.some(function(p){ return p.tipo === t; }); });
+  if(tipos.indexOf(tabSel) < 0) tabSel = '';
+  document.getElementById('tabs').innerHTML = [''].concat(tipos).map(function(t){
+    return '<button type="button" aria-pressed="' + (t === tabSel) + '" class="' + (t === tabSel ? 'on' : '') + '" onclick="setTab(\'' + t + '\')">' + (t || 'Todo') + '</button>'; }).join('');
+  [].forEach.call(document.querySelectorAll('.pc-w'), function(w){ w.classList.toggle('off', !!tabSel && w.getAttribute('data-tipo') !== tabSel); });
+}
+function setTab(t){ tabSel = t; renderTabs(); }
 
 // ── Inventario de la app ─────────────────────────────────────
 var STOCK = null;   // {idPrenda:{talla:0 a 3}}, la app nunca manda más de 3; null = la app no respondió
@@ -744,16 +828,23 @@ function updateBadge(){
   var n = getCart().reduce(function(s,i){ return s + i.qty; }, 0);
   var b = document.getElementById('mkCount'); if(!b) return;
   b.textContent = n; b.style.display = n ? 'flex' : 'none';
+  document.body.classList.toggle('con-carrito', n > 0);
+  document.getElementById('buyN').textContent = n + (n === 1 ? ' prenda' : ' prendas') + ' · ' + money(ckTotal());
+}
+// Devuelve false si esa talla ya llegó al máximo.
+function addToCart(p, size){
+  var c = getCart();
+  var it = c.filter(function(i){ return i.id === p.id && i.size === size; })[0];
+  var max = maxFor(p.id, size, c.filter(function(i){ return i !== it; }));
+  if((it ? it.qty : 0) >= max){ ckAviso = CK_TOPE; return false; }
+  if(it) it.qty++;
+  else c.push({ id:p.id, name:p.name, size:size, price:Number(p.price)||0, image:prodImage(p), qty:1 });
+  setCart(c);
+  return true;
 }
 function mkAdd(){
   var p = MK_P[mkCur]; if(!p || !mkSize) return;
-  var c = getCart();
-  var it = c.filter(function(i){ return i.id === p.id && i.size === mkSize; })[0];
-  var max = maxFor(p.id, mkSize, c.filter(function(i){ return i !== it; }));
-  if((it ? it.qty : 0) >= max) ckAviso = CK_TOPE;
-  else if(it) it.qty++;
-  else c.push({ id:p.id, name:p.name, size:mkSize, price:Number(p.price)||0, image:prodImage(p), qty:1 });
-  setCart(c);
+  addToCart(p, mkSize);
   ckStep = 'cart';
   mkClose();
   mkOpenCart();
@@ -1126,6 +1217,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ mkClos
 // Cierra panel o carrito al tocar el fondo
 function mkCloseAll(){ mkClose(); mkCloseCart(); }
 
+document.getElementById('colEnvio').textContent = money(Math.min(SHALOM_PRECIO, LIMA_TARIFAS[0][1]));
 loadProducts();
 updateBadge();
 if(location.hash === '#carrito'){ setTimeout(function(){ try{ killSplash(); }catch(e){} mkOpenCart(); }, 300); }
@@ -1390,6 +1482,8 @@ document.querySelectorAll('.fade-up,.fade-in').forEach(el=>{
   }
 
   function spawnPetal(){
+    // En celular los pétalos solo caen en la portada, para no tapar la ropa ni los botones.
+    if(innerWidth < 768 && (scrollY > 120 || document.querySelectorAll('.sakura-petal').length > 14)) return;
     const el = document.createElement('div');
     el.className = 'sakura-petal';
     const color = colors[Math.floor(Math.random()*colors.length)];
