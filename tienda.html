@@ -445,9 +445,69 @@ footer{position:relative;overflow:hidden}
 }
 </style>
 <style>
-/* ===== Celular: comprar desde la lista ===== */
+/* ===== Comprar desde la lista (celular y computadora) ===== */
 .pc-w{min-width:0}
-.hd-wa,.pc-sz,.tabs,.buybar,.col-info,.hero-cta{display:none}
+.pc-w .pc{width:100%}
+.pc-w .nm-b,.buybar,#colCount,.hero-copy > .mk-down{display:none!important}
+.pc-w.off{display:none!important}
+/* WhatsApp va arriba, junto al carrito: flotando tapaba los botones de talla */
+.wa-float{display:none}
+.col{scroll-margin-top:60px}
+.pc:focus-visible,.pc-sz button:focus-visible,.tabs button:focus-visible,.hero-cta:focus-visible{outline:2px solid #f4a7c3;outline-offset:3px}
+.pc-sz p{font-size:13px;color:rgba(255,255,255,.65)}
+.pc-sz div{display:flex;gap:8px}
+.pc-sz button{flex:1;min-width:0;height:46px;background:#fff;color:#000;border:1px solid #fff;font-size:15px;font-weight:700}
+.pc-sz button:active,.pc-sz button.ok{background:#f4a7c3;border-color:#f4a7c3}
+.pc-sz button:disabled{background:none;color:rgba(255,255,255,.55);border:1px dashed rgba(255,255,255,.3);line-height:1.15;cursor:not-allowed}
+.pc-sz button small{display:block;font-size:11px;font-weight:400}
+.col-info{position:relative;z-index:2;color:rgba(255,255,255,.7);font-size:14px;line-height:1.45}
+.tabs{display:flex;position:relative;z-index:2;border-bottom:1px solid rgba(255,255,255,.16)}
+.tabs button{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px;color:rgba(255,255,255,.65);font-size:15px;font-weight:600}
+.tabs button:hover{color:#fff}
+.tabs button.on{color:#fff;border-bottom-color:#f4a7c3}
+.buybar{position:fixed;left:0;right:0;bottom:0;z-index:9001;align-items:center;justify-content:space-between;width:100%;border:none;background:#f4a7c3;color:#000;font-size:15px;font-weight:700;padding:17px 16px calc(17px + env(safe-area-inset-bottom))}
+body.con-carrito .buybar{display:flex!important}
+@media(min-width:768px){
+  .hero-section{height:62vh!important;min-height:480px!important;max-height:720px}
+  .hero-copy{padding:32px 48px 32px 72px!important}
+  .hero-copy > .fade-up{margin-bottom:20px!important}
+  .hero-copy .fade-up > div[style*="7vw"]{font-size:clamp(48px,5vw,84px)!important}
+  .hero-copy .fade-up > div[style*="9vw"]{font-size:clamp(60px,6.4vw,108px)!important}
+  .hero-copy > div.hero-extra{display:none}
+  .hero-copy > .hero-cta{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;height:52px;padding:0 40px;margin:4px 0 0!important;background:#fff;color:#000;font-size:15px;font-weight:700}
+  .hero-copy > .hero-cta:hover{background:#f4a7c3}
+  .col{padding-top:48px!important;padding-bottom:88px!important;--w:min(100%,1092px,max(840px,calc((100vh - 375px) * 2.4 + 48px)))}
+  .col::before{opacity:.22}
+  .sk-a{width:min(360px,30vw)!important}
+  .sk-b{display:none}
+  .col-head,.col-grid,.col-info,.tabs{width:100%;max-width:var(--w)!important;margin-left:auto!important;margin-right:auto!important}
+  .col-head{margin-bottom:8px}
+  .tabs{gap:28px;margin-top:14px;margin-bottom:24px}
+  .col-grid{row-gap:44px!important}
+  .pc-img{aspect-ratio:4/5!important}
+  .pc-img img{object-fit:contain}
+  .pc-w .pc-meta{padding:14px 0 0;align-items:baseline}
+  .pc-w .pc-name{font-size:16px!important;font-weight:600}
+  .pc-w .pc-price{font-size:18px!important;font-weight:700;color:#fff}
+  .pc-sz{display:flex;align-items:center;gap:14px;margin-top:12px}
+  .pc-sz p{white-space:nowrap}
+  .pc-sz div{flex:1}
+  .pc-sz button:not(:disabled):hover{background:#f4a7c3;border-color:#f4a7c3}
+}
+@media(min-width:768px) and (max-width:1023px){
+  .pc-sz{display:block}.pc-sz p{margin-bottom:6px}
+  .pc-w .pc-meta{flex-direction:column;gap:3px}
+  .hero-copy{padding-left:24px!important}
+}
+/* en pantallas anchas el total va en el encabezado, para no tapar tallas */
+.hd-tot{display:none}
+@media(min-width:1024px){
+  body.con-carrito .buybar{display:none!important}
+  body.con-carrito .hd-cart{width:auto;border-radius:0;background:#f4a7c3;color:#000;padding:0 16px;gap:10px;font-size:14px;font-weight:700;white-space:nowrap}
+  body.con-carrito .hd-cart:hover{background:#fff}
+  body.con-carrito .hd-tot{display:inline}
+  .hd-cart .hd-badge{display:none!important}
+}
 @media(max-width:767px){
   /* portada más baja, para que la ropa asome en la primera pantalla */
   .hero-section{height:52svh!important;min-height:340px!important}
@@ -455,8 +515,6 @@ footer{position:relative;overflow:hidden}
   .hero-copy > .fade-up{margin-bottom:16px!important}
   .hero-copy > .hero-extra,.hero-copy > .mk-down,.jp-vert{display:none!important}
   .hero-copy > .hero-cta{display:flex!important;align-items:center;height:50px;margin-bottom:0!important;background:#fff;color:#000;font-size:15px;font-weight:700}
-  /* WhatsApp va arriba, junto al carrito: flotando tapaba los botones de talla */
-  .wa-float{display:none}
   header > div > div:last-child a.hd-wa{display:flex!important;grid-column:3;grid-row:1;justify-self:end;margin-right:44px}
   /* encabezado de la lista */
   .col{scroll-margin-top:54px}
@@ -464,26 +522,15 @@ footer{position:relative;overflow:hidden}
   .sk-a{display:none}
   .col::before{display:none}
   .col-head{padding:0 14px!important;margin-bottom:0!important}
-  #colCount{display:none}
-  .col-info{display:block;position:relative;z-index:2;padding:8px 14px 0;color:rgba(255,255,255,.7);font-size:14px;line-height:1.45}
-  .tabs{display:flex;position:relative;z-index:2;gap:22px;margin:14px 14px 18px;border-bottom:1px solid rgba(255,255,255,.16)}
-  .tabs button{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px;color:rgba(255,255,255,.65);font-size:15px;font-weight:600}
-  .tabs button.on{color:#fff;border-bottom-color:#f4a7c3}
+  .col-info{padding:8px 14px 0}
+  .tabs{gap:22px;margin:14px 14px 18px}
   /* fichas */
   .col-grid{padding:0 14px!important;gap:12px!important;row-gap:28px!important}
-  .pc-w.off{display:none}
-  .pc-w .pc{width:100%}
-  .pc-w .nm-b{display:none}
   .pc-w .pc-meta{padding:10px 0 0;gap:3px}
   .pc-w .pc-name{font-size:15px!important;font-weight:600;line-height:1.25}
   .pc-w .pc-price{font-size:16px!important;font-weight:700;color:#fff}
   .pc-sz{display:block;margin-top:10px}
-  .pc-sz p{font-size:13px;color:rgba(255,255,255,.65);margin-bottom:6px}
-  .pc-sz div{display:flex;gap:8px}
-  .pc-sz button{flex:1;min-width:0;height:46px;background:#fff;color:#000;border:1px solid #fff;font-size:15px;font-weight:700}
-  .pc-sz button:active,.pc-sz button.ok{background:#f4a7c3;border-color:#f4a7c3}
-  .pc-sz button:disabled{background:none;color:rgba(255,255,255,.55);border:1px dashed rgba(255,255,255,.3);line-height:1.15}
-  .pc-sz button small{display:block;font-size:11px;font-weight:400}
+  .pc-sz p{margin-bottom:6px}
   /* conjunto: ancho completo, foto a un lado y compra al otro */
   .pc-w.is-set{order:-1;grid-column:1/-1;position:relative;background:#161616}
   .pc-w.is-set .pc{display:grid;grid-template-columns:46% 1fr;column-gap:14px;align-items:start}
@@ -492,9 +539,6 @@ footer{position:relative;overflow:hidden}
   .pc-w.is-set .pc-price{font-size:20px!important;margin-top:4px}
   .pc-w.is-set .pc-sz{position:absolute;left:calc(46% + 14px);right:14px;bottom:14px;margin:0}
   @media(max-width:374px){.pc-w.is-set .pc{grid-template-columns:42% 1fr}.pc-w.is-set .pc-sz{left:calc(42% + 14px)}.pc-w.is-set .pc-img{aspect-ratio:auto!important;height:210px}.pc-w.is-set .pc-img img{object-fit:contain}.pc-w.is-set .pc-name{font-size:15px!important}.pc-w.is-set .pc-price{font-size:17px!important}}
-  /* barra del carrito */
-  .buybar{position:fixed;left:0;right:0;bottom:0;z-index:9001;align-items:center;justify-content:space-between;width:100%;border:none;background:#f4a7c3;color:#000;font-size:15px;font-weight:700;padding:17px 16px calc(17px + env(safe-area-inset-bottom))}
-  body.con-carrito .buybar{display:flex}
   body.con-carrito footer{padding-bottom:140px!important}
 }
 </style></head>
@@ -552,7 +596,7 @@ setTimeout(killSplash,3000);
     <!-- CTA -->
     <div style="flex:1;display:flex;justify-content:flex-end;align-items:center;gap:12px">
       <a class="hd-ic hd-wa" href="https://wa.me/51947297117" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg></a>
-      <button class="hd-ic hd-cart" aria-label="Carrito" onclick="mkOpenCart()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span id="mkCount" class="hd-badge">0</span></button>
+      <button class="hd-ic hd-cart" aria-label="Carrito" onclick="mkOpenCart()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span id="mkCount" class="hd-badge">0</span><span id="hdTot" class="hd-tot"></span></button>
       <!-- Hamburguesa solo en móvil -->
       <button id="mobMenuBtn" onclick="toggleMobMenu()" style="display:none;background:none;border:none;cursor:pointer;padding:4px;flex-direction:column;gap:5px;align-items:center;justify-content:center">
         <span style="display:block;width:22px;height:2px;background:#fff;border-radius:2px"></span>
@@ -829,7 +873,7 @@ function updateBadge(){
   var b = document.getElementById('mkCount'); if(!b) return;
   b.textContent = n; b.style.display = n ? 'flex' : 'none';
   document.body.classList.toggle('con-carrito', n > 0);
-  document.getElementById('buyN').textContent = n + (n === 1 ? ' prenda' : ' prendas') + ' · ' + money(ckTotal());
+  document.getElementById('buyN').textContent = document.getElementById('hdTot').textContent = n + (n === 1 ? ' prenda' : ' prendas') + ' · ' + money(ckTotal());
 }
 // Devuelve false si esa talla ya llegó al máximo.
 function addToCart(p, size){
@@ -1482,8 +1526,8 @@ document.querySelectorAll('.fade-up,.fade-in').forEach(el=>{
   }
 
   function spawnPetal(){
-    // En celular los pétalos solo caen en la portada, para no tapar la ropa ni los botones.
-    if(innerWidth < 768 && (scrollY > 120 || document.querySelectorAll('.sakura-petal').length > 14)) return;
+    // Los pétalos solo caen en la portada, para no tapar la ropa ni los botones.
+    if(scrollY > 120 || document.querySelectorAll('.sakura-petal').length > (innerWidth < 768 ? 14 : 30)) return;
     const el = document.createElement('div');
     el.className = 'sakura-petal';
     const color = colors[Math.floor(Math.random()*colors.length)];
