@@ -453,13 +453,10 @@ footer{position:relative;overflow:hidden}
 /* WhatsApp va arriba, junto al carrito: flotando tapaba los botones de talla */
 .wa-float{display:none}
 .col{scroll-margin-top:60px}
-.pc:focus-visible,.pc-sz button:focus-visible,.tabs button:focus-visible,.hero-cta:focus-visible{outline:2px solid #f4a7c3;outline-offset:3px}
-.pc-sz p{font-size:13px;color:rgba(255,255,255,.65)}
-.pc-sz div{display:flex;gap:8px}
-.pc-sz button{flex:1;min-width:0;height:46px;background:#fff;color:#000;border:1px solid #fff;font-size:15px;font-weight:700}
-.pc-sz button:active,.pc-sz button.ok{background:#f4a7c3;border-color:#f4a7c3}
-.pc-sz button:disabled{background:none;color:rgba(255,255,255,.55);border:1px dashed rgba(255,255,255,.3);line-height:1.15;cursor:not-allowed}
-.pc-sz button small{display:block;font-size:11px;font-weight:400}
+.pc:focus-visible,.tabs button:focus-visible,.hero-cta:focus-visible{outline:2px solid #f4a7c3;outline-offset:3px}
+/* un solo "+" por prenda; la talla se elige al tocarla */
+.pc-plus{position:absolute;right:10px;bottom:10px;width:36px;height:36px;background:linear-gradient(#000,#000) center/14px 2px no-repeat,linear-gradient(#000,#000) center/2px 14px no-repeat,#f4a7c3}
+.pc-buy{display:none}
 .col-info{position:relative;z-index:2;color:rgba(255,255,255,.7);font-size:14px;line-height:1.45}
 .tabs{display:flex;position:relative;z-index:2;border-bottom:1px solid rgba(255,255,255,.16)}
 .tabs button{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px;color:rgba(255,255,255,.65);font-size:15px;font-weight:600}
@@ -489,13 +486,8 @@ body.con-carrito .buybar{display:flex!important}
   .pc-w .pc-meta{padding:14px 0 0;align-items:baseline}
   .pc-w .pc-name{font-size:16px!important;font-weight:600}
   .pc-w .pc-price{font-size:18px!important;font-weight:700;color:#fff}
-  .pc-sz{display:flex;align-items:center;gap:14px;margin-top:12px}
-  .pc-sz p{white-space:nowrap}
-  .pc-sz div{flex:1}
-  .pc-sz button:not(:disabled):hover{background:#f4a7c3;border-color:#f4a7c3}
 }
 @media(min-width:768px) and (max-width:1023px){
-  .pc-sz{display:block}.pc-sz p{margin-bottom:6px}
   .pc-w .pc-meta{flex-direction:column;gap:3px}
   .hero-copy{padding-left:24px!important}
 }
@@ -529,16 +521,15 @@ body.con-carrito .buybar{display:flex!important}
   .pc-w .pc-meta{padding:10px 0 0;gap:3px}
   .pc-w .pc-name{font-size:15px!important;font-weight:600;line-height:1.25}
   .pc-w .pc-price{font-size:16px!important;font-weight:700;color:#fff}
-  .pc-sz{display:block;margin-top:10px}
-  .pc-sz p{margin-bottom:6px}
   /* conjunto: ancho completo, foto a un lado y compra al otro */
   .pc-w.is-set{order:-1;grid-column:1/-1;position:relative;background:#161616}
-  .pc-w.is-set .pc{display:grid;grid-template-columns:46% 1fr;column-gap:14px;align-items:start}
-  .pc-w.is-set .pc-meta{padding:16px 14px 0 0}
+  .pc-w.is-set .pc{display:grid;grid-template-columns:46% 1fr;column-gap:14px}
+  .pc-w.is-set .pc-meta{padding:16px 14px 14px 0;justify-content:flex-start}
+  .pc-w.is-set .pc-plus{display:none}
+  .pc-w.is-set .pc-buy{display:flex;align-items:center;justify-content:center;margin-top:auto;height:46px;background:#fff;color:#000;font-size:15px;font-weight:700}
   .pc-w.is-set .pc-name{font-size:17px!important}
   .pc-w.is-set .pc-price{font-size:20px!important;margin-top:4px}
-  .pc-w.is-set .pc-sz{position:absolute;left:calc(46% + 14px);right:14px;bottom:14px;margin:0}
-  @media(max-width:374px){.pc-w.is-set .pc{grid-template-columns:42% 1fr}.pc-w.is-set .pc-sz{left:calc(42% + 14px)}.pc-w.is-set .pc-img{aspect-ratio:auto!important;height:210px}.pc-w.is-set .pc-img img{object-fit:contain}.pc-w.is-set .pc-name{font-size:15px!important}.pc-w.is-set .pc-price{font-size:17px!important}}
+  @media(max-width:374px){.pc-w.is-set .pc{grid-template-columns:42% 1fr}.pc-w.is-set .pc-img{aspect-ratio:auto!important;height:210px}.pc-w.is-set .pc-img img{object-fit:contain}.pc-w.is-set .pc-name{font-size:15px!important}.pc-w.is-set .pc-price{font-size:17px!important}}
   body.con-carrito footer{padding-bottom:140px!important}
 }
 </style></head>
@@ -752,9 +743,9 @@ function renderProducts(list){
     var st = totalStock(p), th = p.lowStockThreshold || 5, badge = '';
     if(p.badge) badge = '<span class="pc-badge">' + esc(p.badge) + '</span>';
     h += '<div class="pc-w' + (p.set?' is-set':'') + '" data-tipo="' + esc(p.tipo) + '"><button class="pc' + (st===0?' is-out':'') + '" onclick="mkOpen(' + k + ')">' +
-           '<span class="pc-img"><img src="' + esc(prodImage(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' + badge + '</span>' +
-           '<span class="pc-meta"><span class="pc-name">' + esc(p.name).replace(/^DFORZZE /, '<span class="nm-b">DFORZZE </span>') + '</span><span class="pc-price">' + money(p.price) + '</span></span>' +
-         '</button>' + szButtons(p) + '</div>';
+           '<span class="pc-img"><img src="' + esc(prodImage(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' + badge + '<span class="pc-plus" aria-hidden="true"></span></span>' +
+           '<span class="pc-meta"><span class="pc-name">' + esc(p.name).replace(/^DFORZZE /, '<span class="nm-b">DFORZZE </span>') + '</span><span class="pc-price">' + money(p.price) + '</span><span class="pc-buy">Comprar</span></span>' +
+         '</button></div>';
   });
   grid.innerHTML = h;
   renderTabs();
@@ -763,21 +754,7 @@ function renderProducts(list){
   if(c) c.textContent = MK_P.length + (MK_P.length === 1 ? ' pieza' : ' piezas') + ' · sin restock';
 }
 
-// ── Celular: tallas en la ficha y filtro por tipo ────────────
-function szButtons(p){
-  return '<div class="pc-sz"><p>Agregar talla</p><div>' + (p.sizes||[]).map(function(s){
-    var out = !(Number(s.stock) > 0);
-    return '<button' + (out ? ' disabled' : '') + ' data-id="' + esc(p.id) + '" data-size="' + esc(s.size) + '" onclick="quickAdd(this)" aria-label="' +
-      esc((out ? 'Agotado: ' : 'Agregar ') + p.name + ', talla ' + s.size) + '">' + esc(s.size) + (out ? '<small>Agotado</small>' : '') + '</button>';
-  }).join('') + '</div></div>';
-}
-function quickAdd(b){
-  // Si ya no alcanza, el carrito se abre con el aviso; si entró, se queda en la lista.
-  if(!addToCart(prodById(b.getAttribute('data-id')), b.getAttribute('data-size'))){ ckStep = 'cart'; mkOpenCart(); return; }
-  var t = b.getAttribute('data-size');
-  b.classList.add('ok'); b.textContent = 'Listo';
-  clearTimeout(b._t); b._t = setTimeout(function(){ b.classList.remove('ok'); b.textContent = t; }, 1100);
-}
+// ── Filtro por tipo ──────────────────────────────────────────
 var tabSel = '';
 function renderTabs(){
   var tipos = ['Conjuntos','Polos','Shorts'].filter(function(t){ return MK_P.some(function(p){ return p.tipo === t; }); });
