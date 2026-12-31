@@ -48,7 +48,8 @@
 
     // Número de prendas en el carrito
     try{
-      var n = JSON.parse(localStorage.getItem('dforzze_cart_wa') || '[]').reduce(function(s,i){ return s + (i.qty||0); }, 0);
+      var g = JSON.parse(sessionStorage.getItem('dforzze_cart') || 'null');
+      var n = (g && Date.now() - g.t < 3600000 ? g.c : []).reduce(function(s,i){ return s + (i.qty||0); }, 0);
       var b = document.getElementById('mmCount'); if(n){ b.textContent = n; b.style.display = 'flex'; }
     }catch(e){}
     [].forEach.call(panel.querySelectorAll('a'), function(a){ a.addEventListener('click', function(){ mmToggle(false); }); });

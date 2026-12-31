@@ -708,7 +708,8 @@ function toggleMobMenu(){
 // Los productos se editan en la lista PRODUCTS de abajo.
 // ============================================================
 var WA_NUMBER = '51947297117';   // número que recibe los pedidos
-var CART_KEY  = 'dforzze_cart_wa';
+var CART_KEY  = 'dforzze_cart';
+var CART_MAX  = 60*60*1000;      // el carrito se vacía si el cliente se va más de 1 hora
 var MAX_PRODUCTS = 6;            // la tienda muestra como máximo 6 productos
 
 // ── TUS PRODUCTOS ── (para cambiar nombre, precio, foto o tallas, edita aquí)
@@ -843,8 +844,21 @@ function mkClose(){
 }
 
 // ── Carrito ──────────────────────────────────────────────────
-function getCart(){ try{ return JSON.parse(localStorage.getItem(CART_KEY)||'[]'); }catch(e){ return []; } }
-function setCart(c){ localStorage.setItem(CART_KEY, JSON.stringify(c)); updateBadge(); }
+// Vive solo en la pestaña abierta: se mantiene al recargar o ir a otra página, y cada visita nueva empieza vacía.
+try{ localStorage.removeItem('dforzze_cart_wa'); }catch(e){}   // carritos guardados de antes
+function getCart(){
+  try{
+    var g = JSON.parse(sessionStorage.getItem(CART_KEY) || 'null');
+    return g && Date.now() - g.t < CART_MAX ? g.c : [];
+  }catch(e){ return []; }
+}
+function setCart(c){ sessionStorage.setItem(CART_KEY, JSON.stringify({ t:Date.now(), c:c })); updateBadge(); }
+document.addEventListener('visibilitychange', function(){
+  // Al salir (por ejemplo, a yapear) la hora empieza a contar de nuevo; al volver se revisa si ya pasó.
+  if(document.hidden){ var c = getCart(); if(c.length) setCart(c); return; }
+  updateBadge();
+  if(!getCart().length && ckStep !== 'listo' && document.getElementById('cart').classList.contains('open')) renderCart();
+});
 // Cuántas se pueden llevar de un producto y talla, contando lo que ya usan las otras líneas del carrito
 // (el conjunto y las prendas sueltas salen del mismo inventario).
 function maxFor(id, size, otras){
@@ -1250,6 +1264,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ mkClos
 function mkCloseAll(){ mkClose(); mkCloseCart(); }
 
 document.getElementById('colEnvio').textContent = money(Math.min(SHALOM_PRECIO, LIMA_TARIFAS[0][1]));
+if(getCart().length) setCart(getCart());
 loadProducts();
 updateBadge();
 if(location.hash === '#carrito'){ setTimeout(function(){ try{ killSplash(); }catch(e){} mkOpenCart(); }, 300); }
