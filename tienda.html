@@ -455,10 +455,6 @@ footer{position:relative;overflow:hidden}
 .col{scroll-margin-top:60px}
 .pc:focus-visible,.tabs button:focus-visible,.hero-cta:focus-visible{outline:2px solid #f4a7c3;outline-offset:3px}
 .pc-inc,.pc-buy{display:none}
-/* "Comprar" con forma de pétalo */
-.pc-buy,.hero-copy > .hero-cta{border-radius:4px 22px 4px 22px}
-.hero-copy > .hero-cta{background:#f4a7c3!important}
-.hero-copy > .hero-cta:hover{background:#fff!important}
 .col-info{position:relative;z-index:2;color:rgba(255,255,255,.7);font-size:14px;line-height:1.45}
 .tabs{display:flex;position:relative;z-index:2;border-bottom:1px solid rgba(255,255,255,.16)}
 .tabs button{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px;color:rgba(255,255,255,.65);font-size:15px;font-weight:600}
@@ -473,8 +469,8 @@ body.con-carrito .buybar{display:flex!important}
   .hero-copy .fade-up > div[style*="7vw"]{font-size:clamp(48px,5vw,84px)!important}
   .hero-copy .fade-up > div[style*="9vw"]{font-size:clamp(60px,6.4vw,108px)!important}
   .hero-copy > div.hero-extra{display:none}
-  .hero-copy > .hero-cta{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;height:52px;padding:0 40px;margin:4px 0 0!important;background:#fff;color:#000;font-size:15px;font-weight:700}
-  .hero-copy > .hero-cta:hover{background:#f4a7c3}
+  .hero-copy > .hero-cta{display:block;align-self:flex-start;margin:0!important;padding:8px 0;color:#fff;font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+  .hero-copy > .hero-cta:hover{text-decoration-thickness:2px}
   .col{padding-top:48px!important;padding-bottom:88px!important;--w:min(100%,1092px,max(840px,calc((100vh - 375px) * 2.4 + 48px)))}
   .col::before{opacity:.22}
   .sk-a{width:min(360px,30vw)!important}
@@ -508,7 +504,7 @@ body.con-carrito .buybar{display:flex!important}
   .hero-copy{padding:0 14px 20px!important}
   .hero-copy > .fade-up{margin-bottom:16px!important}
   .hero-copy > .hero-extra,.hero-copy > .mk-down,.jp-vert{display:none!important}
-  .hero-copy > .hero-cta{display:flex!important;align-items:center;height:50px;margin-bottom:0!important;background:#fff;color:#000;font-size:15px;font-weight:700}
+  .hero-copy > .hero-cta{display:block!important;width:auto!important;align-self:flex-start;text-align:left!important;margin-bottom:0!important;padding:10px 0;color:#fff;font-size:15px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
   header > div > div:last-child a.hd-wa{display:flex!important;grid-column:3;grid-row:1;justify-self:end;margin-right:44px}
   /* encabezado de la lista */
   .col{scroll-margin-top:54px}
@@ -527,9 +523,7 @@ body.con-carrito .buybar{display:flex!important}
   .pc-w.is-set{order:-1;grid-column:1/-1;position:relative;background:#161616}
   .pc-w.is-set .pc{display:grid;grid-template-columns:46% 1fr;column-gap:14px}
   .pc-w.is-set .pc-meta{padding:16px 14px 14px 0;justify-content:flex-start}
-  .pc-w.is-set .pc-buy{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:auto;height:46px;border:1.5px solid #f4a7c3;color:#f4a7c3;font-size:15px;font-weight:700}
-  .pc-w.is-set .pc-buy::before{content:"";width:18px;height:18px;background:url(images/sakura/flower.svg) center/contain no-repeat}
-  .pc-w.is-set .pc:active .pc-buy{background:#f4a7c3;color:#000}
+  .pc-w.is-set .pc-buy{display:block;align-self:flex-start;margin-top:auto;color:rgba(255,255,255,.8);font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
   .pc-w.is-set .pc-inc{display:block;margin-top:6px;color:rgba(255,255,255,.65);font-size:14px}
   .pc-w.is-set .pc-name{font-size:17px!important}
   .pc-w.is-set .pc-price{font-size:20px!important;margin-top:4px}
